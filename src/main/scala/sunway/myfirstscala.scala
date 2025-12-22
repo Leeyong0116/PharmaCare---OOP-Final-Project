@@ -15,7 +15,7 @@ object MyApp extends JFXApp3:
   var rootPane: Option[scalafx.scene.layout.BorderPane] = None
   val rootLayoutResource: URL = getClass.getResource("view/RootLayout.fxml")
 
-
+  var mainController: Option[sunway.view.MainScreenController] = None
   override def start(): Unit =
     val loader = new FXMLLoader(rootLayoutResource)
     loader.load()
@@ -25,7 +25,8 @@ object MyApp extends JFXApp3:
     stage = new PrimaryStage():
       scene = new Scene(800, 600):
         root = rootPane.get
-    showWelcome()
+
+    showWelcome() // call the method to show welcome screen
 
   // can create a parametric method to reuse the show welcome method
   def showWelcome(): Unit =
