@@ -25,8 +25,8 @@ class Medication(val nameS: String, val typeS: String, var descriptionS: String)
       Try(DB.autoCommit { implicit session =>
         sql"""
           insert into medication (name, type, description, price, stock) values
-          (${name.value}, ${medType.value}, ${price.value}, ${description.value}, {stock.value})
-        """.update.apply()
+          (${name.value}, ${medType.value}, ${description.value}, ${price.value}, ${stock.value})
+        """.update.apply() 
       })
     } else {
       Try(DB.autoCommit { implicit session =>

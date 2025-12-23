@@ -8,6 +8,3 @@ class RootLayoutController():
   @FXML
   def handleClose(): Unit = System.exit(0)
 
-  @FXML
-  def handleAbout(): Unit =
-    MyApp.mainController.get.changeText()
