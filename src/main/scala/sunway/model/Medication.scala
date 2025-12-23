@@ -6,25 +6,26 @@ import scalikejdbc._
 import scala.util.{Try, Success, Failure}
 
 
-class Medication(val nameS: String, val typeS: String) extends Database {
+class Medication(val nameS: String, val typeS: String, var descriptionS: String) extends Database {
 
 
-  def this() = this(null, null)
+  def this() = this(null, null, null)
 
 
   var name  = new StringProperty(nameS)
   var medType = new StringProperty(typeS)
+  var description = new StringProperty(descriptionS)
   var price = DoubleProperty(0.0)
   var stock = IntegerProperty(0)
-  
+
 
 
   def save(): Try[Int] = {
     if (!isExist) {
       Try(DB.autoCommit { implicit session =>
         sql"""
-          insert into medication (name, type, price, stock) values
-          (${name.value}, ${medType.value}, ${price.value}, ${stock.value})
+          insert into medication (name, type, description, price, stock) values
+          (${name.value}, ${medType.value}, ${price.value}, ${description.value}, {stock.value})
         """.update.apply()
       })
     } else {
@@ -33,6 +34,7 @@ class Medication(val nameS: String, val typeS: String) extends Database {
           update medication set
           type = ${medType.value},
           price = ${price.value},
+          description = ${description.value},
           stock = ${stock.value}
           where name = ${name.value}
         """.update.apply()
@@ -70,8 +72,8 @@ class Medication(val nameS: String, val typeS: String) extends Database {
 object Medication extends Database {
 
 
-  def apply(nameS: String, typeS: String, priceD: Double, stockI: Int): Medication = {
-    new Medication(nameS, typeS) {
+  def apply(nameS: String, typeS: String,descS: String, priceD: Double, stockI: Int): Medication = {
+    new Medication(nameS, typeS,descS ) {
       price.value = priceD
       stock.value = stockI
     }
@@ -86,6 +88,7 @@ object Medication extends Database {
           name varchar(100),
           type varchar(50),
           price double,
+          description varchar(500),
           stock int
         )
       """.execute.apply()
@@ -98,6 +101,7 @@ object Medication extends Database {
       sql"select * from medication".map(rs => Medication(
         rs.string("name"),
         rs.string("type"),
+        rs.string("description"),
         rs.double("price"),
         rs.int("stock")
       )).list.apply()
