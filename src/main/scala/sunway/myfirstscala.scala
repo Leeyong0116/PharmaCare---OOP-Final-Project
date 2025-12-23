@@ -1,16 +1,17 @@
 package sunway
 
 import javafx.fxml.FXMLLoader
-import jdk.internal.loader.Loader
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import sunway.MyApp.{getClass, stage}
-
+import sunway.util.Database
 import java.net.URL
 
 object MyApp extends JFXApp3:
+
+  Database.setupDB()
 
   var rootPane: Option[scalafx.scene.layout.BorderPane] = None
   val rootLayoutResource: URL = getClass.getResource("view/RootLayout.fxml")
@@ -23,6 +24,7 @@ object MyApp extends JFXApp3:
     var borderPaneController = loader.getController[sunway.view.RootLayoutController]
 
     stage = new PrimaryStage():
+      title = "Pharmacy System"
       scene = new Scene(800, 600):
         root = rootPane.get
 

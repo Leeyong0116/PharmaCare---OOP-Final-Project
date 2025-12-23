@@ -16,6 +16,7 @@ class Medication(val nameS: String, val typeS: String) extends Database {
   var medType = new StringProperty(typeS)
   var price = DoubleProperty(0.0)
   var stock = IntegerProperty(0)
+  
 
 
   def save(): Try[Int] = {
