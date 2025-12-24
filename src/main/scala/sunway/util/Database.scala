@@ -9,7 +9,7 @@ trait Database {
 
 
   Class.forName(derbyDriverClassname)
-  ConnectionPool.singleton(dbURL, "me", "mine")
+  ConnectionPool.singleton(dbURL, "admin", "admin")
 
 
   given AutoSession: AutoSession = AutoSession
@@ -17,9 +17,9 @@ trait Database {
 
 object Database extends Database {
   def setupDB() = {
-
+    // Initialize DB if not exist
     if (!hasDBInitialize)
-      Medication.initializeTable()
+      Medication.initializeTable() // Initialize table
   }
 
   def hasDBInitialize: Boolean = {
