@@ -16,7 +16,7 @@ class MedicationEditDialogController():
   var okClicked: Boolean = false
   var _medication: Option[Medication] = None
   
-  
+ 
   @FXML
   // Called when the user clicks ok.
   def handleOk(): Unit =

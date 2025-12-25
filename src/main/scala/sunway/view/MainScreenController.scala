@@ -8,7 +8,7 @@ import sunway.model.Medication
 import scalafx.scene.control.{Label, Button}
 import scalafx.scene.layout.{VBox => ScalaVBox, FlowPane => ScalaFlowPane}
 import scalafx.geometry.Pos
-
+import sunway.MyApp
 
 class MainScreenController {
 
@@ -20,8 +20,21 @@ class MainScreenController {
 
 
   @FXML
+
+    // Called by the FXMLLoader when initialization is complete.
   def initialize(): Unit = {
     refreshDisplay()
+  }
+
+  @FXML
+
+  def handleAdd(): Unit = {
+
+    val okClicked = MyApp.showMedicationEditDialog(none)
+
+    if okClicked then
+      refreshDisplay()
+
   }
   
   def refreshDisplay(): Unit = {

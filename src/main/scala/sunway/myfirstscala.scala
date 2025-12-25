@@ -1,14 +1,18 @@
 package sunway
 
 import javafx.fxml.FXMLLoader
-import scalafx.Includes._
+import javafx.scene.layout.AnchorPane
+import javafx.stage.{Modality, Stage}
+import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import sunway.model.Medication
 import sunway.util.Database
-import sunway.view.MainScreenController 
+import sunway.view.{MainScreenController, MedicationEditDialogController}
+
 import java.net.URL
+import java.io.IOException
 
 object MyApp extends JFXApp3:
 
@@ -51,7 +55,7 @@ object MyApp extends JFXApp3:
 
   
     showMainScreen()
-  // showWelcome() /
+  // showWelcome()
     
   def showMainScreen(): Unit =
     val resource = getClass.getResource("view/MainScreen.fxml")
@@ -69,4 +73,34 @@ object MyApp extends JFXApp3:
     val welcomeInterface = loader.load[javafx.scene.Parent]()
     rootPane.foreach(_.center = welcomeInterface)
 
+  def showMedicationEditDialog(medication: Option[Medication]): Boolean = {
+    try
+      // Load the fxml file and create a new stage for the popup dialog.
+      val resource = getClass.getResource("view/MedicationEditDialog.fxml")
+      val loader = new FXMLLoader(resource)
+      val page = loader.load[AnchorPane]()
+      
+      // Set medication data to the form.
+      val dialogStage = new Stage()
+      dialogStage.setTitle("Edit Medication")
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(stage)
+      dialogStage.setScene(new Scene(page))
+      
+      // Set medication into the controller
+      val controller = loader.getController[MedicationEditDialogController]()
+      controller.dialogStage = dialogStage
+      
+      if (medication.isDefined) then
+        controller.setMedication(medication.get)
+        
+      dialogStage.showAndWait()
+      
+      controller.okClicked
+      
+    catch
+      case e: IOException =>
+        e.printStackTrace()
+        false
+  }
 end MyApp
