@@ -3,10 +3,11 @@ package sunway.view
 import javafx.fxml.FXML
 import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
-import scalafx.Includes.* 
+import scalafx.Includes.*
 import sunway.model.Medication
-import scalafx.scene.control.{Label, Button}
-import scalafx.scene.layout.{VBox as ScalaVBox, FlowPane as ScalaFlowPane} 
+import javafx.scene.control.Button
+import scalafx.scene.control.{Label, Button as ScalaButton}
+import scalafx.scene.layout.{VBox as ScalaVBox, FlowPane as ScalaFlowPane}
 import scalafx.geometry.Pos
 import sunway.MyApp
 
@@ -16,14 +17,23 @@ class MainScreenController:
   var medicineGrid: FlowPane = _
   @FXML
   var searchField: TextField = _
+  @FXML
+  var addMedButton: Button = _
+
 
   @FXML
-  def initialize(): Unit =
+  def initialize(): Unit = {
+
+    if !MyApp.isAdmin then
+      // Hide add button if user is not admin
+      addMedButton.visible = false
+      addMedButton.managed = false
     refreshDisplay()
+  }
 
   @FXML
   def handleAdd(): Unit =
-    
+
     val okClicked = MyApp.showMedicationEditDialog(None)
 
     if okClicked then
@@ -34,7 +44,7 @@ class MainScreenController:
     sGrid.children.clear()
 
     val allMeds = Medication.getAllMedications
-    
+
     if allMeds.isEmpty then
       println("Database is still empty! Check MyApp.scala")
     else
@@ -76,7 +86,7 @@ class MainScreenController:
         new Label(s"RM ${med.price.value}"):
           style = "-fx-font-size: 14px; -fx-text-fill: #EC7FA9; -fx-font-weight: bold;"
         ,
-        new Button("Add to Cart"):
+        new ScalaButton("Add to Cart"):
           style = "-fx-background-color: #EC7FA9; -fx-text-fill: white; -fx-background-radius: 10;"
       )
 

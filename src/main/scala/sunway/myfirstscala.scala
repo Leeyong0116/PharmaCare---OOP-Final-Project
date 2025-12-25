@@ -16,7 +16,9 @@ import java.io.IOException
 
 object MyApp extends JFXApp3:
 
- 
+  // To know the role of user (Important! need add function to modify the value)
+  var isAdmin: Boolean = true
+
   var mainController: Option[MainScreenController] = None
 
 
@@ -79,25 +81,25 @@ object MyApp extends JFXApp3:
       val resource = getClass.getResource("view/MedicationEditDialog.fxml")
       val loader = new FXMLLoader(resource)
       val page = loader.load[AnchorPane]()
-      
+
       // Set medication data to the form.
       val dialogStage = new Stage()
       dialogStage.setTitle("Edit Medication")
       dialogStage.initModality(Modality.WINDOW_MODAL)
       dialogStage.initOwner(stage)
       dialogStage.setScene(new Scene(page))
-      
+
       // Set medication into the controller
       val controller = loader.getController[MedicationEditDialogController]()
       controller.dialogStage = dialogStage
-      
+
       if (medication.isDefined) then
         controller.setMedication(medication.get)
-        
+
       dialogStage.showAndWait()
-      
+
       controller.okClicked
-      
+
     catch
       case e: IOException =>
         e.printStackTrace()

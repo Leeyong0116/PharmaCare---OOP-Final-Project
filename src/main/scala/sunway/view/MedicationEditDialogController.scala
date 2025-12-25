@@ -1,12 +1,14 @@
 package sunway.view
+
 import javafx.scene.control.{Alert, TextField}
 import javafx.scene.control.Alert.AlertType
 import javafx.fxml.FXML
 import scalafx.stage.Stage
 import sunway.model.Medication
-import scalafx.Includes.*
+import scalafx.Includes.* 
 
 class MedicationEditDialogController:
+
   @FXML var nameField: TextField = _
   @FXML var typeField: TextField = _
   @FXML var priceField: TextField = _
@@ -17,29 +19,26 @@ class MedicationEditDialogController:
   var okClicked: Boolean = false
   var _medication: Option[Medication] = None
 
-  // Set medication data when editing
   def setMedication(med: Medication): Unit =
     _medication = Some(med)
-    nameField.setText(med.name.value)
-    typeField.setText(med.medType.value)
-    descField.setText(med.description.value)
-    priceField.setText(med.price.value.toString)
-    stockField.setText(med.stock.value.toString)
-    
-    
+    nameField.text = med.name.value
+    typeField.text = med.medType.value
+    descField.text = med.description.value
+    priceField.text = med.price.value.toString
+    stockField.text = med.stock.value.toString
+
   @FXML
-  // Called when the user clicks ok.
   def handleOk(): Unit =
     if isInputValid() then
-      val name  = nameField.getText()
-      val medType = typeField.getText()
-      val price = priceField.getText().toDouble
-      val desc  = descField.getText()
-      val stock = stockField.getText().toInt
+      
+      val name  = nameField.text.value
+      val medType = typeField.text.value
+      val price = priceField.text.value.toDouble 
+      val desc  = descField.text.value
+      val stock = stockField.text.value.toInt    
 
-      // Update existing medication if exists
       if _medication.isDefined then
-        val med =_medication.get
+        val med = _medication.get
         med.name.value = name
         med.medType.value = medType
         med.description.value = desc
@@ -54,26 +53,30 @@ class MedicationEditDialogController:
     else
       ()
 
+  @FXML
+  def handleCancel(): Unit =
+    dialogStage.close()
 
   def isInputValid(): Boolean =
     var errorMessage = ""
 
-    if nameField.getText() == null || nameField.getText().isEmpty then
+  
+    if nameField.text.value == null || nameField.text.value.isEmpty then
       errorMessage += "No valid name!\n"
 
-    if typeField.getText() == null || typeField.getText().isEmpty then
+    if typeField.text.value == null || typeField.text.value.isEmpty then
       errorMessage += "No valid type!\n"
 
-    if priceField.getText() == null || priceField.getText().isEmpty then
+    if priceField.text.value == null || priceField.text.value.isEmpty then
       errorMessage += "No valid price!\n"
     else
-      try priceField.getText().toDouble
+      try priceField.text.value.toDouble 
       catch case e: NumberFormatException => errorMessage += "Price must be a number!\n"
 
-    if stockField.getText() == null || stockField.getText().isEmpty then
+    if stockField.text.value == null || stockField.text.value.isEmpty then
       errorMessage += "No valid stock!\n"
     else
-      try stockField.getText().toInt
+      try stockField.text.value.toInt   
       catch case e: NumberFormatException => errorMessage += "Stock must be an integer!\n"
 
     if errorMessage.isEmpty then
@@ -81,8 +84,11 @@ class MedicationEditDialogController:
     else
       val alert = new Alert(AlertType.ERROR)
       alert.initOwner(dialogStage)
-      alert.setTitle("Invalid Fields")
-      alert.setHeaderText("Please correct invalid fields")
-      alert.setContentText(errorMessage)
+      
+      alert.title = "Invalid Fields"
+      alert.headerText = "Please correct invalid fields"
+      alert.contentText = errorMessage
       alert.showAndWait()
       false
+
+end MedicationEditDialogController
