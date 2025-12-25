@@ -4,8 +4,9 @@ import javafx.scene.control.Alert.AlertType
 import javafx.fxml.FXML
 import scalafx.stage.Stage
 import sunway.model.Medication
+import scalafx.Includes.*
 
-class MedicationEditDialogController():
+class MedicationEditDialogController:
   @FXML var nameField: TextField = _
   @FXML var typeField: TextField = _
   @FXML var priceField: TextField = _
@@ -15,8 +16,17 @@ class MedicationEditDialogController():
   var dialogStage: Stage = _
   var okClicked: Boolean = false
   var _medication: Option[Medication] = None
-  
- 
+
+  // Set medication data when editing
+  def setMedication(med: Medication): Unit =
+    _medication = Some(med)
+    nameField.setText(med.name.value)
+    typeField.setText(med.medType.value)
+    descField.setText(med.description.value)
+    priceField.setText(med.price.value.toString)
+    stockField.setText(med.stock.value.toString)
+    
+    
   @FXML
   // Called when the user clicks ok.
   def handleOk(): Unit =
