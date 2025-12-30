@@ -4,10 +4,10 @@ import javafx.fxml.FXML
 import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
-import sunway.model.Medication
+import sunway.model.{Medication, MedicationDAO}
 import javafx.scene.control.Button
 import scalafx.scene.control.{Label, Button as ScalaButton}
-import scalafx.scene.layout.{VBox as ScalaVBox, FlowPane as ScalaFlowPane}
+import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
 import scalafx.geometry.Pos
 import sunway.MyApp
 
@@ -43,7 +43,7 @@ class MainScreenController:
     val sGrid = new ScalaFlowPane(medicineGrid)
     sGrid.children.clear()
 
-    val allMeds = Medication.getAllMedications
+    val allMeds = MedicationDAO.getAll()
 
     if allMeds.isEmpty then
       println("Database is still empty! Check MyApp.scala")

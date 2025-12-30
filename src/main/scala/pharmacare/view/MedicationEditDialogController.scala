@@ -4,7 +4,7 @@ import javafx.scene.control.{Alert, TextField}
 import javafx.scene.control.Alert.AlertType
 import javafx.fxml.FXML
 import scalafx.stage.Stage
-import sunway.model.Medication
+import sunway.model.{Medication, MedicationDAO}
 import scalafx.Includes.* 
 
 class MedicationEditDialogController:
@@ -28,25 +28,28 @@ class MedicationEditDialogController:
     stockField.text = med.stock.value.toString
 
   @FXML
+ 
   def handleOk(): Unit =
     if isInputValid() then
-      
+
       val name  = nameField.text.value
       val medType = typeField.text.value
-      val price = priceField.text.value.toDouble 
+      val price = priceField.text.value.toDouble
       val desc  = descField.text.value
-      val stock = stockField.text.value.toInt    
+      val stock = stockField.text.value.toInt
 
       if _medication.isDefined then
+        // Update existing medication
         val med = _medication.get
         med.name.value = name
         med.medType.value = medType
         med.description.value = desc
         med.price.value = price
         med.stock.value = stock
-        med.save()
+        MedicationDAO.save(med) 
       else
-        Medication(name, medType, desc, price, stock).save()
+        val newMed = Medication(name, medType, desc, price, stock)
+        MedicationDAO.save(newMed)
 
       okClicked = true
       dialogStage.close()

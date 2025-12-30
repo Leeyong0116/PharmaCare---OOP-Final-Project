@@ -1,5 +1,6 @@
 package sunway
 
+
 import javafx.fxml.FXMLLoader
 import javafx.scene.layout.AnchorPane
 import javafx.stage.{Modality, Stage}
@@ -7,7 +8,8 @@ import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
-import sunway.model.Medication
+import scalafx.scene.image.Image
+import sunway.model.{Medication, MedicationDAO}
 import sunway.util.Database
 import sunway.view.{MainScreenController, MedicationEditDialogController}
 
@@ -27,16 +29,18 @@ object MyApp extends JFXApp3:
   override def start(): Unit =
     
     Database.setupDB()
-    if (Medication.getAllMedications.isEmpty) {
+    if (MedicationDAO.getAll().isEmpty) {
       println(" Database is empty. Seeding test data...")
-      Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50).save()
-      Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100).save()
-      Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20).save()
-      Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200).save()
+
+      MedicationDAO.save(Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50))
+      MedicationDAO.save(Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100))
+      MedicationDAO.save(Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20))
+      MedicationDAO.save(Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200))
+
       println(" Test data inserted!")
 
       println("Debugging: Testing immediate retrieval...")
-      val checkList = Medication.getAllMedications
+      val checkList = MedicationDAO.getAll()
       println(s"Count inside MyApp: ${checkList.length}")
 
       checkList.foreach { m =>
@@ -51,7 +55,8 @@ object MyApp extends JFXApp3:
     rootPane = Option(new scalafx.scene.layout.BorderPane(rootLayout))
     
     stage = new PrimaryStage():
-      title = "PharmaLink System"
+      icons += new Image(getClass.getResourceAsStream("/sunway/Images/favicon.png"))
+      title = "PharmaCare System"
       scene = new Scene(800, 600):
         root = rootPane.get
 

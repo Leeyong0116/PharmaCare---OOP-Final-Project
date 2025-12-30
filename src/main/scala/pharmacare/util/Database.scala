@@ -1,6 +1,6 @@
 package sunway.util
-import scalikejdbc._
-import sunway.model.Medication
+import scalikejdbc.*
+import sunway.model.{Medication, MedicationDAO}
 
 trait Database:
   val derbyDriverClassname = "org.apache.derby.jdbc.EmbeddedDriver"
@@ -17,7 +17,7 @@ object Database extends Database:
   def setupDB() =
     // Initialize DB if not exist
     if (!hasDBInitialize)
-      Medication.initializeTable() // Initialize table
+      MedicationDAO.initializeTable() // Initialize table
 
   def hasDBInitialize: Boolean = {
     // Check if table exists
