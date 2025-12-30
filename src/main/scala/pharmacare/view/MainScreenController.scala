@@ -13,6 +13,7 @@ import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.scene.control.Alert.AlertType
 import scalafx.geometry.Pos
 import pharmacare.MyApp
+import scalafx.scene.image.{Image, ImageView}
 
 class MainScreenController:
 
@@ -95,6 +96,22 @@ class MainScreenController:
       alignment = Pos.Center
 
       children = List(
+        new ImageView:
+          fitHeight = 100
+          fitWidth = 100
+          preserveRatio = true
+          image =
+            try
+              val imgPath = s"/pharmacare/Images/products/${med.imagePath.value}"
+              
+              if getClass.getResource(imgPath) != null then
+                new Image(getClass.getResource(imgPath).toExternalForm)
+              else
+                new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm)
+            catch
+              case e: Exception => null
+        ,
+        
         new Label(med.name.value):
           style = "-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #BE5985;"
         ,

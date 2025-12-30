@@ -31,10 +31,10 @@ object MyApp extends JFXApp3:
     if (MedicationDAO.getAll().isEmpty) {
       println(" Database is empty. Seeding test data...")
 
-      MedicationDAO.save(Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50))
-      MedicationDAO.save(Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100))
-      MedicationDAO.save(Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20))
-      MedicationDAO.save(Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200))
+      MedicationDAO.save(Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50, "default.png"))
+      MedicationDAO.save(Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100, "default.png"))
+      MedicationDAO.save(Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20, "panadol.png"))
+      MedicationDAO.save(Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200, "default.png"))
 
       println(" Test data inserted!")
 
