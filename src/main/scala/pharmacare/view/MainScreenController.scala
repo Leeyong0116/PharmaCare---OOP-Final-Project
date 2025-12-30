@@ -1,15 +1,15 @@
-package sunway.view
+package pharmacare.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
-import sunway.model.{Medication, MedicationDAO}
+import pharmacare.model.{Medication, MedicationDAO}
 import javafx.scene.control.Button
 import scalafx.scene.control.{Label, Button as ScalaButton}
 import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
 import scalafx.geometry.Pos
-import sunway.MyApp
+import pharmacare.MyApp
 
 class MainScreenController:
 

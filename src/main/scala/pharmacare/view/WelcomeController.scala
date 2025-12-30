@@ -1,7 +1,7 @@
-package sunway.view
+package pharmacare.view
 
 import javafx.fxml.FXML
-import sunway.MyApp
+import pharmacare.MyApp
 
 @FXML
 class WelcomeController():

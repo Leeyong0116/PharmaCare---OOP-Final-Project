@@ -1,6 +1,6 @@
-package sunway.util
+package pharmacare.util
 import scalikejdbc.*
-import sunway.model.{Medication, MedicationDAO}
+import pharmacare.model.{Medication, MedicationDAO}
 
 trait Database:
   val derbyDriverClassname = "org.apache.derby.jdbc.EmbeddedDriver"

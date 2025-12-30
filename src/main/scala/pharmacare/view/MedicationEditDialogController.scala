@@ -1,10 +1,10 @@
-package sunway.view
+package pharmacare.view
 
 import javafx.scene.control.{Alert, TextField}
 import javafx.scene.control.Alert.AlertType
 import javafx.fxml.FXML
 import scalafx.stage.Stage
-import sunway.model.{Medication, MedicationDAO}
+import pharmacare.model.{Medication, MedicationDAO}
 import scalafx.Includes.* 
 
 class MedicationEditDialogController:

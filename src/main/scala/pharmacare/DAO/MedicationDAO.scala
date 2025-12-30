@@ -1,12 +1,12 @@
-package sunway.model
+package pharmacare.model
 
 import scalikejdbc.*
-import sunway.util.Database
+import pharmacare.util.Database
 import scala.util.Try
 
 object MedicationDAO extends Database:
 
-  // 初始化表格
+
   def initializeTable(): Unit =
     DB.autoCommit { implicit session =>
       sql"""
@@ -21,7 +21,7 @@ object MedicationDAO extends Database:
       """.execute.apply()
     }
 
-  // 获取所有数据
+
   def getAll(): List[Medication] =
     DB.readOnly { implicit session =>
       sql"select * from medication".map { rs =>
@@ -35,7 +35,7 @@ object MedicationDAO extends Database:
       }.list.apply()
     }
 
-  // 保存或更新
+
   def save(m: Medication): Try[Int] =
     val exists = DB.readOnly { implicit session =>
       sql"select count(*) from medication where name = ${m.name.value}"
@@ -59,7 +59,7 @@ object MedicationDAO extends Database:
         """.update.apply()
     })
 
-  // 删除
+
   def delete(name: String): Try[Int] =
     Try(DB.autoCommit { implicit session =>
       sql"delete from medication where name = $name".update.apply()

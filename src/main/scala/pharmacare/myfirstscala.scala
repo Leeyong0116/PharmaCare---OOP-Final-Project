@@ -1,4 +1,4 @@
-package sunway
+package pharmacare
 
 
 import javafx.fxml.FXMLLoader
@@ -9,10 +9,9 @@ import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import scalafx.scene.image.Image
-import sunway.model.{Medication, MedicationDAO}
-import sunway.util.Database
-import sunway.view.{MainScreenController, MedicationEditDialogController}
-
+import pharmacare.model.{Medication, MedicationDAO}
+import pharmacare.util.Database
+import pharmacare.view.{MainScreenController, MedicationEditDialogController}
 import java.net.URL
 import java.io.IOException
 
@@ -55,14 +54,13 @@ object MyApp extends JFXApp3:
     rootPane = Option(new scalafx.scene.layout.BorderPane(rootLayout))
     
     stage = new PrimaryStage():
-      icons += new Image(getClass.getResourceAsStream("/sunway/Images/favicon.png"))
+      icons += new Image(getClass.getResourceAsStream("/pharmacare/Images/favicon.png"))
       title = "PharmaCare System"
       scene = new Scene(800, 600):
         root = rootPane.get
 
   
     showMainScreen()
-  // showWelcome()
     
   def showMainScreen(): Unit =
     val resource = getClass.getResource("view/MainScreen.fxml")
