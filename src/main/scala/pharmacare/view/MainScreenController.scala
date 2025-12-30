@@ -8,6 +8,9 @@ import pharmacare.model.{Medication, MedicationDAO}
 import javafx.scene.control.Button
 import scalafx.scene.control.{Label, Button as ScalaButton}
 import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
+import scalafx.scene.layout.{HBox, Priority}
+import scalafx.scene.control.{Alert, ButtonType}
+import scalafx.scene.control.Alert.AlertType
 import scalafx.geometry.Pos
 import pharmacare.MyApp
 
@@ -65,16 +68,28 @@ class MainScreenController:
     refreshDisplay()
 
   def createCard(med: Medication): ScalaVBox =
-
     new ScalaVBox:
-      style = """
+      
+      style = if MyApp.isAdmin then
+        """
         -fx-background-color: white;
         -fx-padding: 15;
         -fx-background-radius: 15;
         -fx-border-color: #FFB8E0;
         -fx-border-radius: 15;
         -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.2), 10, 0, 0, 5);
-      """
+        -fx-cursor: hand;
+        """
+      else
+        """
+        -fx-background-color: white;
+        -fx-padding: 15;
+        -fx-background-radius: 15;
+        -fx-border-color: #FFB8E0;
+        -fx-border-radius: 15;
+        -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.2), 10, 0, 0, 5);
+        """
+
       prefWidth = 200
       spacing = 10
       alignment = Pos.Center
@@ -86,8 +101,44 @@ class MainScreenController:
         new Label(s"RM ${med.price.value}"):
           style = "-fx-font-size: 14px; -fx-text-fill: #EC7FA9; -fx-font-weight: bold;"
         ,
-        new ScalaButton("Add to Cart"):
-          style = "-fx-background-color: #EC7FA9; -fx-text-fill: white; -fx-background-radius: 10;"
+        
+        new HBox:
+          spacing = 10
+          alignment = Pos.Center
+          children = List(
+           
+            new ScalaButton("Add to Cart"):
+              style = "-fx-background-color: #EC7FA9; -fx-text-fill: white; -fx-background-radius: 10;"
+              onAction = (e) =>
+                println(s"Added ${med.name.value} to cart")
+               
+                e.consume()
+            ,
+
+            new ScalaButton("Delete"):
+              style = "-fx-background-color: #FF4D4D; -fx-text-fill: white; -fx-background-radius: 10;"
+              visible = MyApp.isAdmin 
+              managed = MyApp.isAdmin 
+              onAction = (e) =>
+                e.consume() 
+                val alert = new Alert(AlertType.Confirmation)
+                alert.title = "Delete Medication"
+                alert.headerText = s"Delete ${med.name.value}?"
+                alert.contentText = "Are you sure? This cannot be undone."
+
+                val result = alert.showAndWait()
+                if result.contains(ButtonType.OK) then
+               
+                  MedicationDAO.delete(med.name.value)
+                
+                  refreshDisplay()
+          )
       )
+
+      if MyApp.isAdmin then
+        onMouseClicked = (e) =>
+          println(s"Editing ${med.name.value}...")
+          val okClicked = MyApp.showMedicationEditDialog(Some(med))
+          if okClicked then refreshDisplay()
 
 end MainScreenController
