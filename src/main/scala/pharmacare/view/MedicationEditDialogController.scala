@@ -38,13 +38,13 @@ class MedicationEditDialogController:
 
   def loadImageToPreview(fileName: String): Unit =
     try
-      // 尝试加载图片
+  
       val imgPath = s"/pharmacare/Images/products/$fileName"
       val resource = getClass.getResource(imgPath)
       if resource != null then
         imagePreview.image = new Image(resource.toExternalForm)
       else
-        // 找不到就用默认
+       
         imagePreview.image = new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm)
     catch
       case e: Exception =>
@@ -69,7 +69,7 @@ class MedicationEditDialogController:
 
         val targetDirectory = new File("src/main/resources/pharmacare/Images/products/")
         if (!targetDirectory.exists()) then
-          targetDirectory.mkdirs() // 如果文件夹不存在就创建
+          targetDirectory.mkdirs() 
 
 
         val targetFile = new File(targetDirectory, selectedFile.getName)
