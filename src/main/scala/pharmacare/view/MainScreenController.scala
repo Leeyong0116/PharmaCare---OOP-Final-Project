@@ -69,6 +69,12 @@ class MainScreenController:
     if okClicked then
       refreshDisplay()
 
+  @FXML
+    def handleClear(): Unit =
+    currentPage = 0
+    searchField.text = ""
+    refreshDisplay()
+
   def refreshDisplay(): Unit =
     // Wrap the JavaFX FlowPane into a ScalaFX one to use easy manipulation methods
     val sGrid = new ScalaFlowPane(medicineGrid)
