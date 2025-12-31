@@ -5,8 +5,8 @@ import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
 import pharmacare.model.{Medication, MedicationDAO}
-import javafx.scene.control.Button
-import scalafx.scene.control.{Label, Button as ScalaButton}
+import javafx.scene.control.{Button, TextField, Label}
+import scalafx.scene.control.{Button as ScalaButton, Label as ScalaLabel}
 import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
 import scalafx.scene.layout.{HBox, Priority}
 import scalafx.scene.control.{Alert, ButtonType}
@@ -23,6 +23,15 @@ class MainScreenController:
   var searchField: TextField = _
   @FXML
   var addMedButton: Button = _
+  @FXML
+  var prevButton: Button = _
+  @FXML
+  var nextButton: Button = _
+  @FXML
+  var pageLabel: Label = _
+
+  var currentPage: Int = 0
+  val itemsPerPage: Int = 25
 
 
   @FXML
@@ -36,41 +45,79 @@ class MainScreenController:
   }
 
   @FXML
+    // Handle button clicks
+  def handlePrev(): Unit =
+    if currentPage > 0 then
+      currentPage -= 1
+      refreshDisplay()
+
+  @FXML
+  def handleNext(): Unit =
+    // Check if there are more items to display
+    currentPage += 1
+    refreshDisplay()
+
+  @FXML
+  def handleSearch(): Unit =
+    currentPage = 0
+    refreshDisplay()
+
+  @FXML
   def handleAdd(): Unit =
 
     val okClicked = MyApp.showMedicationEditDialog(None)
-
     if okClicked then
       refreshDisplay()
 
   def refreshDisplay(): Unit =
+    // Wrap the JavaFX FlowPane into a ScalaFX one to use easy manipulation methods
     val sGrid = new ScalaFlowPane(medicineGrid)
     sGrid.children.clear()
 
+    // Fetch all records from the Database via DAO
     val allMeds = MedicationDAO.getAll()
 
-    if allMeds.isEmpty then
-      println("Database is still empty! Check MyApp.scala")
-    else
-      println(s" Fetched ${allMeds.length} medications from DB.")
-
+    // Filter records based on the text in the search bar
     val searchText = if searchField.getText == null then "" else searchField.getText
     val keyword = searchText.toLowerCase
-
-    val filtered = if keyword.isEmpty then
+    val filteredList = if keyword.isEmpty then
       allMeds
     else
       allMeds.filter(_.name.value.toLowerCase.contains(keyword))
 
-    filtered.foreach(med => sGrid.children.add(createCard(med)))
+    // Calculation of Pagination Logic
+    val totalItems = filteredList.length
+    // Calculate total pages: e.g., 6 items with 5 per page = 2 pages
+    val totalPages = if totalItems == 0 then 1 else (totalItems - 1) / itemsPerPage + 1
+
+    // Safety check: ensure current page is not out of bounds after deletion or filtering
+    if currentPage >= totalPages then currentPage = totalPages - 1
+    if currentPage < 0 then currentPage = 0
+
+    // Determine the 'slice' indices for the current page
+    val startIndex = currentPage * itemsPerPage
+    val endIndex = Math.min(startIndex + itemsPerPage, totalItems)
+
+    // Slice the list to get only the 5 items for the current row
+    val medsForCurrentPage = filteredList.slice(startIndex, endIndex)
+
+    // Build and add card components to the grid
+    medsForCurrentPage.foreach(med => sGrid.children.add(createCard(med)))
+
+    // Update Pagination UI (Label and Button states)
+    pageLabel.text = s"Page ${currentPage + 1} of $totalPages"
+
+    // Disable navigation if there is no previous or next page available
+    prevButton.disable = (currentPage == 0)
+    nextButton.disable = (currentPage >= totalPages - 1)
 
 
-  def handleSearch(): Unit =
-    refreshDisplay()
-
+  /**
+   * Creates a visual 'Card' for a single medication item.
+   */
   def createCard(med: Medication): ScalaVBox =
     new ScalaVBox:
-      
+
       style = if MyApp.isAdmin then
         """
         -fx-background-color: white;
@@ -103,7 +150,7 @@ class MainScreenController:
           image =
             try
               val imgPath = s"/pharmacare/Images/products/${med.imagePath.value}"
-              
+
               if getClass.getResource(imgPath) != null then
                 new Image(getClass.getResource(imgPath).toExternalForm)
               else
@@ -111,33 +158,33 @@ class MainScreenController:
             catch
               case e: Exception => null
         ,
-        
-        new Label(med.name.value):
+
+        new ScalaLabel(med.name.value):
           style = "-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #BE5985;"
         ,
-        new Label(s"RM ${med.price.value}"):
+        new ScalaLabel(s"RM ${med.price.value}"):
           style = "-fx-font-size: 14px; -fx-text-fill: #EC7FA9; -fx-font-weight: bold;"
         ,
-        
+
         new HBox:
           spacing = 10
           alignment = Pos.Center
           children = List(
-           
+
             new ScalaButton("Add to Cart"):
               style = "-fx-background-color: #EC7FA9; -fx-text-fill: white; -fx-background-radius: 10;"
               onAction = (e) =>
                 println(s"Added ${med.name.value} to cart")
-               
+
                 e.consume()
             ,
 
             new ScalaButton("Delete"):
               style = "-fx-background-color: #FF4D4D; -fx-text-fill: white; -fx-background-radius: 10;"
-              visible = MyApp.isAdmin 
-              managed = MyApp.isAdmin 
+              visible = MyApp.isAdmin
+              managed = MyApp.isAdmin
               onAction = (e) =>
-                e.consume() 
+                e.consume()
                 val alert = new Alert(AlertType.Confirmation)
                 alert.title = "Delete Medication"
                 alert.headerText = s"Delete ${med.name.value}?"
@@ -145,9 +192,9 @@ class MainScreenController:
 
                 val result = alert.showAndWait()
                 if result.contains(ButtonType.OK) then
-               
+
                   MedicationDAO.delete(med.name.value)
-                
+
                   refreshDisplay()
           )
       )

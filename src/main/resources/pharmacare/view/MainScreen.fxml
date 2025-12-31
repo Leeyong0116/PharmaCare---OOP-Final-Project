@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.geometry.Point3D?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -27,38 +26,32 @@
             <Insets bottom="10.0" left="50.0" right="50.0" top="10.0" />
          </padding>
       </HBox>
-      <ScrollPane fitToWidth="true" layoutY="84.0" prefHeight="316.0" prefWidth="600.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="84.0">
+      <HBox alignment="CENTER" spacing="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="100.0">
+         <children>
+            <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../Images/search.png" />
+               </image>
+            </ImageView>
+            <TextField fx:id="searchField" prefHeight="25.0" prefWidth="400.0" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #BE5985; -fx-background-color: white;" />
+            <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleSearch" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Search" />
+         </children>
+      </HBox>
+      <ScrollPane fitToHeight="false" fitToWidth="true" hbarPolicy="NEVER" layoutY="84.0" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="140.0">
         <content>
-          <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="200.0" prefWidth="200.0">
-               <children>
-                  <HBox alignment="CENTER" layoutX="100.0" spacing="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
-                     <children>
-                        <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../Images/search.png" />
-                           </image>
-                        </ImageView>
-                        <TextField fx:id="searchField" prefHeight="25.0" prefWidth="400.0" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #BE5985; -fx-background-color: white;" />
-                        <Button contentDisplay="CENTER" mnemonicParsing="false" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Search" />
-                     </children>
-                  </HBox>
-                  <FlowPane fx:id="medicineGrid" alignment="CENTER" columnHalignment="CENTER" hgap="20.0" vgap="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="100.0" />
-                  <HBox alignment="CENTER" layoutX="234.0" layoutY="174.0" spacing="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
-                     <children>
-                        <Button fx:id="prevButton" minWidth="70.0" mnemonicParsing="false" onAction="#handlePrev" text="&lt; Previous" />
-                        <Label fx:id="pageLabel" alignment="CENTER" text="Page 1 of 1" textAlignment="CENTER" />
-                        <Button fx:id="nextButton" layoutX="10.0" layoutY="10.0" minWidth="70.0" mnemonicParsing="false" onAction="#handleNext" text="Next &gt;" />
-                     </children>
-                  </HBox>
-               </children>
-               <rotationAxis>
-                  <Point3D />
-               </rotationAxis>
-            </AnchorPane>
+            <FlowPane fx:id="medicineGrid" alignment="CENTER" columnHalignment="CENTER" hgap="20.0" vgap="20.0">
+               <padding>
+                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+               </padding>
+            </FlowPane>
         </content>
-         <padding>
-            <Insets bottom="50.0" left="40.0" right="40.0" top="50.0" />
-         </padding>
       </ScrollPane>
+      <HBox alignment="CENTER" layoutX="179.0" layoutY="188.0" spacing="20.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+         <children>
+            <Button fx:id="prevButton" minWidth="70.0" mnemonicParsing="false" onAction="#handlePrev" text="&lt; Previous" />
+            <Label fx:id="pageLabel" alignment="CENTER" text="Page 1 of 1" textAlignment="CENTER" />
+            <Button fx:id="nextButton" minWidth="70.0" mnemonicParsing="false" onAction="#handleNext" text="Next &gt;" />
+         </children>
+      </HBox>
    </children>
 </AnchorPane>

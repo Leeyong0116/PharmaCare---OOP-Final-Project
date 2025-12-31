@@ -18,7 +18,7 @@ import java.io.IOException
 object MyApp extends JFXApp3:
 
   // To know the role of user (Important! need add function to modify the value)
-  var isAdmin: Boolean = false
+  var isAdmin: Boolean = true
 
   var mainController: Option[MainScreenController] = None
 
