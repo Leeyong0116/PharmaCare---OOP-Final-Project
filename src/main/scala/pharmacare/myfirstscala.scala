@@ -108,4 +108,25 @@ object MyApp extends JFXApp3:
         e.printStackTrace()
         false
   }
+
+
+  def showCart(): Unit = {
+    try {
+
+      val resource = getClass.getResource("view/Cart.fxml")
+      if (resource == null) {
+        throw new RuntimeException("Cannot find Cart.fxml! Check your file path.")
+      }
+
+      val loader = new FXMLLoader(resource, null)
+
+
+      val cartScreen = loader.load().asInstanceOf[javafx.scene.layout.Pane]
+
+      rootPane.foreach(_.center = cartScreen)
+
+    } catch {
+      case e: Exception => e.printStackTrace()
+    }
+  }
 end MyApp

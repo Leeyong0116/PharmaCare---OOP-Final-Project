@@ -75,6 +75,12 @@ class MainScreenController:
     searchField.text = ""
     refreshDisplay()
 
+  @FXML
+  def handleViewCart(): Unit = {
+    
+    MyApp.showCart()
+  }
+
   def refreshDisplay(): Unit =
     // Wrap the JavaFX FlowPane into a ScalaFX one to use easy manipulation methods
     val sGrid = new ScalaFlowPane(medicineGrid)
@@ -175,17 +181,17 @@ class MainScreenController:
           preserveRatio = true
           image =
             try
-              
+
               val loadWidth = 200.0
               val loadHeight = 200.0
 
               val imgPath = s"/pharmacare/Images/products/${med.imagePath.value}"
 
               if getClass.getResource(imgPath) != null then
-                // 
+                //
                 new Image(getClass.getResource(imgPath).toExternalForm, loadWidth, loadHeight, true, true, true)
               else
-                
+
                 new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm, loadWidth, loadHeight, true, true, true)
             catch
               case e: Exception =>

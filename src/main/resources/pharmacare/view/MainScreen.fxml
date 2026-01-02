@@ -10,7 +10,6 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #FFEDFA;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.MainScreenController">
    <children>
@@ -37,31 +36,20 @@
             <TextField fx:id="searchField" onAction="#handleSearch" prefHeight="25.0" prefWidth="400.0" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #BE5985; -fx-background-color: white;" />
             <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleSearch" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Search" />
             <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleClear" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Clear" />
+            <Button contentDisplay="CENTER" layoutX="532.0" layoutY="11.0" mnemonicParsing="false" onAction="#handleViewCart" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Cart" />
          </children>
          <padding>
             <Insets left="20.0" right="20.0" />
          </padding>
       </HBox>
-       <ScrollPane fitToWidth="true" hbarPolicy="NEVER" layoutY="84.0" style="-fx-background-color: transparent; -fx-background: transparent;" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="140.0">
-           <content>
-               <StackPane alignment="TOP_CENTER">
-                   <children>
-
-                       <FlowPane fx:id="medicineGrid"
-                                 alignment="CENTER"
-                                 columnHalignment="CENTER"
-                                 hgap="20.0" vgap="20.0"
-                                 maxWidth="1150.0"
-                                 prefWrapLength="1150.0">
-                           <padding>
-                               <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                           </padding>
-                       </FlowPane>
-
-                   </children>
-               </StackPane>
-           </content>
-       </ScrollPane>
+      <ScrollPane fitToHeight="false" fitToWidth="true" hbarPolicy="NEVER" layoutY="84.0" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="140.0">
+        <content>
+            <FlowPane fx:id="medicineGrid" alignment="CENTER" columnHalignment="CENTER" hgap="20.0" maxWidth="1100.0" prefWrapLength="1100.0" vgap="20.0"> <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+            </FlowPane>
+        </content>
+      </ScrollPane>
       <HBox alignment="CENTER" layoutX="179.0" layoutY="188.0" spacing="20.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
          <children>
             <Button fx:id="prevButton" minWidth="70.0" mnemonicParsing="false" onAction="#handlePrev" text="&lt; Previous" />
