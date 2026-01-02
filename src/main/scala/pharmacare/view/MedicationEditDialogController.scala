@@ -38,13 +38,13 @@ class MedicationEditDialogController:
 
   def loadImageToPreview(fileName: String): Unit =
     try
-  
+
       val imgPath = s"/pharmacare/Images/products/$fileName"
       val resource = getClass.getResource(imgPath)
       if resource != null then
         imagePreview.image = new Image(resource.toExternalForm)
       else
-       
+
         imagePreview.image = new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm)
     catch
       case e: Exception =>
@@ -56,6 +56,8 @@ class MedicationEditDialogController:
   def handleSelectImage(): Unit =
     val fileChooser = new FileChooser()
     fileChooser.setTitle("Select Product Image")
+
+
 
     fileChooser.getExtensionFilters.addAll(
       new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg")
@@ -69,11 +71,9 @@ class MedicationEditDialogController:
 
         val targetDirectory = new File("src/main/resources/pharmacare/Images/products/")
         if (!targetDirectory.exists()) then
-          targetDirectory.mkdirs() 
-
+          targetDirectory.mkdirs()
 
         val targetFile = new File(targetDirectory, selectedFile.getName)
-
 
         Files.copy(selectedFile.toPath, targetFile.toPath, StandardCopyOption.REPLACE_EXISTING)
 
@@ -131,7 +131,7 @@ class MedicationEditDialogController:
   def isInputValid(): Boolean =
     var errorMessage = ""
 
-  
+
     if nameField.text.value == null || nameField.text.value.isEmpty then
       errorMessage += "No valid name!\n"
 
@@ -141,13 +141,13 @@ class MedicationEditDialogController:
     if priceField.text.value == null || priceField.text.value.isEmpty then
       errorMessage += "No valid price!\n"
     else
-      try priceField.text.value.toDouble 
+      try priceField.text.value.toDouble
       catch case e: NumberFormatException => errorMessage += "Price must be a number!\n"
 
     if stockField.text.value == null || stockField.text.value.isEmpty then
       errorMessage += "No valid stock!\n"
     else
-      try stockField.text.value.toInt   
+      try stockField.text.value.toInt
       catch case e: NumberFormatException => errorMessage += "Stock must be an integer!\n"
 
     if errorMessage.isEmpty then
@@ -155,7 +155,7 @@ class MedicationEditDialogController:
     else
       val alert = new Alert(AlertType.ERROR)
       alert.initOwner(dialogStage)
-      
+
       alert.title = "Invalid Fields"
       alert.headerText = "Please correct invalid fields"
       alert.contentText = errorMessage

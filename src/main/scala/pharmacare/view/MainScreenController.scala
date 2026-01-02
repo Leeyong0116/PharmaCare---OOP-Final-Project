@@ -31,7 +31,7 @@ class MainScreenController:
   var pageLabel: Label = _
 
   var currentPage: Int = 0
-  val itemsPerPage: Int = 25
+  val itemsPerPage: Int = 10
 
 
   @FXML
@@ -88,8 +88,28 @@ class MainScreenController:
     val keyword = searchText.toLowerCase
     val filteredList = if keyword.isEmpty then
       allMeds
+
     else
       allMeds.filter(_.name.value.toLowerCase.contains(keyword))
+
+    if filteredList.isEmpty then
+
+      val noMatchLabel = new ScalaLabel("No product match found"):
+        style =
+          """
+              -fx-font-size: 24px;
+              -fx-text-fill: #BE5985;
+              -fx-font-weight: bold;
+              -fx-padding: 50;
+            """
+
+      sGrid.children.add(noMatchLabel)
+
+
+      pageLabel.text = "Page 0 of 0"
+      prevButton.disable = true
+      nextButton.disable = true
+
 
     // Calculation of Pagination Logic
     val totalItems = filteredList.length
@@ -155,16 +175,22 @@ class MainScreenController:
           preserveRatio = true
           image =
             try
+              
+              val loadWidth = 200.0
+              val loadHeight = 200.0
+
               val imgPath = s"/pharmacare/Images/products/${med.imagePath.value}"
 
               if getClass.getResource(imgPath) != null then
-                new Image(getClass.getResource(imgPath).toExternalForm)
+                // 
+                new Image(getClass.getResource(imgPath).toExternalForm, loadWidth, loadHeight, true, true, true)
               else
-                new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm)
+                
+                new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm, loadWidth, loadHeight, true, true, true)
             catch
-              case e: Exception => null
+              case e: Exception =>
+                new Image(getClass.getResource("/pharmacare/Images/products/default.png").toExternalForm, 200, 200, true, true, true)
         ,
-
         new ScalaLabel(med.name.value):
           style = "-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #BE5985;"
         ,
