@@ -3,33 +3,66 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.RootLayoutController">
-   <top>
-      <MenuBar BorderPane.alignment="CENTER">
-        <menus>
-          <Menu text="_File">
-            <items>
-              <MenuItem text="_Close" />
-            </items>
-          </Menu>
-          <Menu text="_Edit">
-            <items>
-              <MenuItem text="_Delete" />
-            </items>
-          </Menu>
-          <Menu text="_Help">
-            <items>
-              <MenuItem text="_About">
-                     <accelerator>
-                        <KeyCodeCombination alt="UP" code="A" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
-                     </accelerator>
-                  </MenuItem>
-            </items>
-          </Menu>
-        </menus>
-      </MenuBar>
-   </top>
+<BorderPane fx:id="rootLayout" prefHeight="700.0" prefWidth="1000.0"
+            stylesheets="@../css/Common.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pharmacare.view.RootLayoutController">
+
+    <top>
+        <MenuBar fx:id="menuBar" BorderPane.alignment="CENTER">
+            <menus>
+
+                <Menu mnemonicParsing="true" text="_File">
+                    <items>
+                        <MenuItem mnemonicParsing="true" onAction="#handleClose" text="_Close">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="Q" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+
+                <Menu mnemonicParsing="true" text="_View">
+                    <items>
+                        <MenuItem mnemonicParsing="true" onAction="#handleShowHome" text="_Products">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="H" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+
+                        <MenuItem mnemonicParsing="true" onAction="#handleShowCart" text="_Shopping Cart">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="R" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+
+                <Menu mnemonicParsing="true" text="_User">
+                    <items>
+                        <MenuItem mnemonicParsing="true" onAction="#handleLogout" text="_Logout">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="L" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+
+                <Menu mnemonicParsing="true" text="_Help">
+                    <items>
+                        <MenuItem mnemonicParsing="true" text="_About">
+                            <accelerator>
+                                <KeyCodeCombination alt="ANY" code="F1" control="UP" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+
+            </menus>
+        </MenuBar>
+    </top>
 </BorderPane>

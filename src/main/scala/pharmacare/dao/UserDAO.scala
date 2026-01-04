@@ -9,7 +9,7 @@ object UserDAO extends Database {
 
   def initializeTable(): Unit = {
     DB autoCommit { implicit session =>
-      // ✅ 修改为 DB.getTable("APP_USER")
+
       if (DB.getTable("APP_USER").isEmpty) {
         sql"""
           create table app_user (

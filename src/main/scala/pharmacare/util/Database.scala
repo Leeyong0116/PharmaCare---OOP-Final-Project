@@ -1,7 +1,7 @@
 package pharmacare.util
 
 import scalikejdbc.*
-import pharmacare.dao.{UserDAO, CartItemDAO, MedicationDAO} // ✅ 引入 MedicationDAO
+import pharmacare.dao.{UserDAO, CartItemDAO, MedicationDAO}
 import pharmacare.model.{User, Medication}
 
 trait Database:
@@ -15,21 +15,26 @@ trait Database:
 end Database
 
 object Database extends Database {
-  
+
   var hasDBInitialize: Boolean = false
 
   def setupDB(): Unit = {
     if (!hasDBInitialize) {
 
-     
-      MedicationDAO.initializeTable()
 
+      MedicationDAO.initializeTable()
       UserDAO.initializeTable()
       CartItemDAO.initializeTable()
-      
+
+
       if (UserDAO.find("admin").isEmpty) {
         UserDAO.save(User("admin", "admin123", "ADMIN"))
+        println("Admin account created.")
+      }
+
+      if (UserDAO.find("user").isEmpty) {
         UserDAO.save(User("user", "user123", "USER"))
+        println("User account created.")
       }
 
       hasDBInitialize = true

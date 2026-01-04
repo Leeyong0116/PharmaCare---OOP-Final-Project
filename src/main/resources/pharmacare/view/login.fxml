@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<HBox prefHeight="600.0" prefWidth="1000.0" styleClass="root" stylesheets="@../css/Login.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.LoginController">
+<HBox prefHeight="600.0" prefWidth="1000.0" styleClass="root" stylesheets="@../css/Login.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.LoginController">
 
     <VBox alignment="CENTER_LEFT" maxWidth="500.0" minWidth="450.0" prefWidth="480.0" spacing="20.0" styleClass="login-form-container">
 
@@ -23,9 +23,9 @@
             <Insets bottom="40.0" left="60.0" right="60.0" top="40.0" />
         </padding>
 
-        <VBox spacing="5.0">
-            <HBox alignment="CENTER_LEFT" spacing="10.0">
-                <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+        <VBox spacing="20.0">
+            <HBox alignment="CENTER" spacing="1.0">
+                <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
                     <image>
                         <Image url="@../Images/favicon.png" />
                     </image>
@@ -33,12 +33,11 @@
                 <Text styleClass="brand-text" text="PharmaCare" />
             </HBox>
             <Text fx:id="titleText" styleClass="title-text" text="Welcome Back!" />
-            <Text styleClass="subtitle-text" text="Please enter your details." />
         </VBox>
 
         <HBox fx:id="tabContainer" alignment="CENTER" styleClass="tab-container">
-            <Button fx:id="signInButton" onAction="#switchToSignIn" text="Sign in" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-            <Button fx:id="signUpButton" onAction="#switchToSignUp" text="Sign Up" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+            <Button fx:id="signInButton" maxWidth="Infinity" onAction="#switchToSignIn" text="Sign in" HBox.hgrow="ALWAYS" />
+            <Button fx:id="signUpButton" maxWidth="Infinity" onAction="#switchToSignUp" text="Sign Up" HBox.hgrow="ALWAYS" />
         </HBox>
 
         <VBox spacing="20.0">
