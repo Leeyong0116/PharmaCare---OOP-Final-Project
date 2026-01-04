@@ -2,18 +2,17 @@ package pharmacare.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.{Button, Label, PasswordField, TextField}
-import javafx.scene.layout.StackPane
 import javafx.scene.text.Text
-import javafx.event.ActionEvent // ✅ 关键：使用 JavaFX 原生事件，防止 FXML 找不到
+import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
 import pharmacare.model.User
 
 class LoginController:
 
+
   @FXML var signInButton: Button = _
   @FXML var signUpButton: Button = _
-
 
   @FXML var usernameField: TextField = _
   @FXML var passwordField: PasswordField = _
@@ -23,15 +22,13 @@ class LoginController:
 
   var isLoginMode: Boolean = true
 
-
   @FXML
   def initialize(): Unit = {
-
     if (signInButton != null && signUpButton != null) {
-
       signInButton.getStyleClass.remove("tab-active")
       signUpButton.getStyleClass.remove("tab-active")
 
+      // 默认选中 Sign In
       signInButton.getStyleClass.add("tab-active")
 
       isLoginMode = true
@@ -39,6 +36,7 @@ class LoginController:
       if (submitButton != null) submitButton.setText("Login")
     }
   }
+
 
   @FXML
   def switchToSignIn(event: ActionEvent): Unit =
@@ -66,6 +64,7 @@ class LoginController:
 
     if (errorLabel != null) errorLabel.setVisible(false)
 
+  // === submit ===
   @FXML
   def handleSubmit(event: ActionEvent): Unit =
     val username = usernameField.getText.trim
@@ -80,6 +79,7 @@ class LoginController:
     else
       handleRegister(username, password)
 
+  // login
   def handleLogin(user: String, pass: String): Unit =
     val userOpt = UserDAO.find(user)
     userOpt match
@@ -90,18 +90,52 @@ class LoginController:
       case _ =>
         showError("Invalid email or password.")
 
+
   def handleRegister(user: String, pass: String): Unit =
+
+
+    if !isValidEmail(user) then
+      showError("Invalid Email format (e.g., test@email.com)")
+      return
+
+
+    if !isValidPassword(pass) then
+      showError("Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
+      return
+
+
     if UserDAO.find(user).isDefined then
       showError("User already exists. Please login.")
     else
-      val newUser = new User(user, pass, "USER")
+
+      val role = if (user.toLowerCase.contains("admin")) "ADMIN" else "USER"
+
+      val newUser = new User(user, pass, role)
       UserDAO.save(newUser)
+
       println(s"Register success: $user")
       MyApp.currentUser = Some(newUser)
       MyApp.showMainScreen()
 
+
+
+
+  def isValidEmail(email: String): Boolean =
+
+    val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
+    email.matches(emailRegex)
+
+  /**
+   formula check password strength
+   */
+  def isValidPassword(pass: String): Boolean =
+    val passwordRegex = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$"
+    pass.matches(passwordRegex)
+
   def showError(msg: String): Unit =
-    errorLabel.setText(msg)
-    errorLabel.setVisible(true)
+    if (errorLabel != null) {
+      errorLabel.setText(msg)
+      errorLabel.setVisible(true)
+    }
 
 end LoginController
