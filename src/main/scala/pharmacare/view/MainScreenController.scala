@@ -4,7 +4,7 @@ import javafx.fxml.FXML
 import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
-import pharmacare.model.{Medication, MedicationDAO}
+import pharmacare.model.{Medication, MedicationDAO, Cart}
 import javafx.scene.control.{Button, TextField, Label}
 import scalafx.scene.control.{Button as ScalaButton, Label as ScalaLabel}
 import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
@@ -14,6 +14,7 @@ import scalafx.scene.control.Alert.AlertType
 import scalafx.geometry.Pos
 import pharmacare.MyApp
 import scalafx.scene.image.{Image, ImageView}
+import scalafx.scene.control.Spinner
 
 class MainScreenController:
 
@@ -31,7 +32,7 @@ class MainScreenController:
   var pageLabel: Label = _
 
   var currentPage: Int = 0
-  val itemsPerPage: Int = 10
+  val itemsPerPage: Int = 25
 
 
   @FXML
@@ -148,6 +149,13 @@ class MainScreenController:
    * Creates a visual 'Card' for a single medication item.
    */
   def createCard(med: Medication): ScalaVBox =
+
+    val qtySpinner = new Spinner[Int](1, 100, 1)
+    qtySpinner.editable = true
+    qtySpinner.prefWidth = 80
+    qtySpinner.style = "-fx-background-radius: 10; -fx-border-radius: 10;"
+
+
     new ScalaVBox:
 
       style = if MyApp.isAdmin then
@@ -204,6 +212,17 @@ class MainScreenController:
           style = "-fx-font-size: 14px; -fx-text-fill: #EC7FA9; -fx-font-weight: bold;"
         ,
 
+        // Qty Button
+        new HBox:
+          alignment = Pos.Center
+          spacing = 10
+          children = List(
+            new ScalaLabel("Qty:"):
+              style = "-fx-text-fill: #888888;"
+            ,
+            qtySpinner
+          )
+        ,
         new HBox:
           spacing = 10
           alignment = Pos.Center
@@ -212,8 +231,26 @@ class MainScreenController:
             new ScalaButton("Add to Cart"):
               style = "-fx-background-color: #EC7FA9; -fx-text-fill: white; -fx-background-radius: 10;"
               onAction = (e) =>
-                println(s"Added ${med.name.value} to cart")
 
+                // get quantity from spinner
+                val quantity = qtySpinner.value.value
+
+                (1 to quantity).foreach { _ =>
+                  Cart.addItem(med)
+                }
+
+                println(s"Added $quantity x ${med.name.value}")
+
+                // pop up alert
+                new Alert(AlertType.Information){
+                  initOwner(MyApp.stage)
+                  title = "Success"
+                  headerText = "Added to Cart"
+                  contentText = s"$quantity unit(s) of ${med.name.value} added."
+                }.showAndWait()
+
+                // reset to 1
+                qtySpinner.valueFactory.value.setValue(1)
                 e.consume()
             ,
 

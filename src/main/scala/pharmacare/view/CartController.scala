@@ -18,7 +18,7 @@ class CartController:
   @FXML var cartTable: TableView[CartItem] = _
   @FXML var nameColumn: TableColumn[CartItem, String] = _
   @FXML var priceColumn: TableColumn[CartItem, Double] = _
-  @FXML var quantityColumn: TableColumn[CartItem, Int] = _ // ✅ 新增的数量列
+  @FXML var quantityColumn: TableColumn[CartItem, Int] = _ 
   @FXML var totalLabel: Label = _
 
   @FXML

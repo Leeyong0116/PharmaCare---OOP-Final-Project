@@ -1,0 +1,11 @@
+.search-field {
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: #BE5985;
+    -fx-background-color: white;
+}
+
+
+.grid-pane {
+    -fx-background-color: #FFEDFA;
+}

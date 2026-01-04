@@ -1,0 +1,41 @@
+
+.root {
+    -fx-background-color: #FFEDFA;
+}
+
+
+.pink-header {
+    -fx-background-color: #EC7FA9;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);
+}
+
+.white-button {
+    -fx-background-color: white;
+    -fx-text-fill: #EC7FA9;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-cursor: hand;
+}
+.white-button:hover {
+    -fx-background-color: #f0f0f0;
+}
+
+
+.pink-button {
+    -fx-background-color: #EC7FA9;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-cursor: hand;
+}
+.pink-button:hover {
+    -fx-background-color: #D66E95;
+}
+
+.delete-button {
+    -fx-background-color: #ff4d4d;
+    -fx-text-fill: white;
+    -fx-background-radius: 20;
+    -fx-cursor: hand;
+}

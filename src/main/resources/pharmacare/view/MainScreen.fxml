@@ -7,58 +7,95 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #FFEDFA;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.MainScreenController">
-   <children>
-      <HBox alignment="CENTER" prefHeight="84.0" prefWidth="600.0" spacing="20.0" style="-fx-background-color: #EC7FA9; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-         <children>
-            <ImageView fitHeight="79.0" fitWidth="117.0" pickOnBounds="true" preserveRatio="true">
-               <image>
-                  <Image url="@../Images/favicon.png" />
-               </image>
-            </ImageView>
-            <Button fx:id="addMedButton" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Add New" textAlignment="CENTER" />
-         </children>
-         <padding>
-            <Insets bottom="10.0" left="50.0" right="50.0" top="10.0" />
-         </padding>
-      </HBox>
-      <HBox alignment="CENTER" spacing="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="100.0">
-         <children>
-            <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
-               <image>
-                  <Image url="@../Images/search.png" />
-               </image>
-            </ImageView>
-            <TextField fx:id="searchField" onAction="#handleSearch" prefHeight="25.0" prefWidth="400.0" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #BE5985; -fx-background-color: white;" />
-            <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleSearch" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Search" />
-            <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleClear" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Clear" />
-            <Button contentDisplay="CENTER" layoutX="532.0" layoutY="11.0" mnemonicParsing="false" onAction="#handleViewCart" prefHeight="25.0" prefWidth="98.0" style="-fx-border-radius: 20;" text="Cart" />
-         </children>
-         <padding>
-            <Insets left="20.0" right="20.0" />
-         </padding>
-      </HBox>
-      <ScrollPane fitToHeight="false" fitToWidth="true" hbarPolicy="NEVER" layoutY="84.0" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="140.0">
-        <content>
-            <FlowPane fx:id="medicineGrid" alignment="CENTER" columnHalignment="CENTER" hgap="20.0" maxWidth="1100.0" prefWrapLength="1100.0" vgap="20.0"> <padding>
+<BorderPane
+        stylesheets="@../css/Styles.css, @../css/MainScreen.css"
+        styleClass="root"
+        xmlns="http://javafx.com/javafx/25"
+        xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="pharmacare.view.MainScreenController">
+
+    <top>
+        <VBox spacing="15.0" BorderPane.alignment="CENTER">
+            <children>
+                <HBox alignment="CENTER" prefHeight="84.0" spacing="20.0" styleClass="pink-header">
+                    <children>
+                        <ImageView fitHeight="79.0" fitWidth="117.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../Images/favicon.png" />
+                            </image>
+                        </ImageView>
+                        <Button fx:id="addMedButton" text="Add New" styleClass="white-button" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="25.0" prefWidth="98.0"/>
+                    </children>
+                    <padding>
+                        <Insets bottom="10.0" left="50.0" right="50.0" top="10.0" />
+                    </padding>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="20.0">
+                    <children>
+                        <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../Images/search.png" />
+                            </image>
+                        </ImageView>
+
+                        <TextField fx:id="searchField" styleClass="search-field" onAction="#handleSearch" prefHeight="25.0" prefWidth="300.0" />
+
+                        <Button text="Search" styleClass="white-button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleSearch" prefHeight="25.0" />
+                        <Button text="Clear" styleClass="white-button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleClear" prefHeight="25.0" />
+                        <Button text="Cart" styleClass="white-button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleViewCart" prefHeight="25.0" />
+                    </children>
+                    <padding>
+                        <Insets bottom="10.0" left="20.0" right="20.0" top="5.0" />
+                    </padding>
+                </HBox>
+            </children>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <content>
+                <StackPane style="-fx-background-color: #FFEDFA;">
+                    <children>
+                        <FlowPane fx:id="medicineGrid"
+                                  alignment="TOP_CENTER"
+                                  columnHalignment="CENTER"
+                                  hgap="20.0"
+                                  maxWidth="1050.0"
+                                  prefWrapLength="1050.0"
+                                  vgap="20.0"
+                                  style="-fx-background-color: #FFEDFA;">
+                            <padding>
+                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                            </padding>
+                        </FlowPane>
+                    </children>
+                </StackPane>
+            </content>
+            <BorderPane.margin>
+                <Insets top="10.0" />
+            </BorderPane.margin>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER" spacing="20.0" BorderPane.alignment="CENTER">
+            <children>
+                <Button fx:id="prevButton" styleClass="white-button" minWidth="80.0" mnemonicParsing="false" onAction="#handlePrev" text="&lt; Previous" />
+                <Label fx:id="pageLabel" alignment="CENTER" text="Page 1 of 1" textAlignment="CENTER" style="-fx-font-weight: bold;"/>
+                <Button fx:id="nextButton" styleClass="white-button" minWidth="80.0" mnemonicParsing="false" onAction="#handleNext" text="Next &gt;" />
+            </children>
+            <padding>
                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
             </padding>
-            </FlowPane>
-        </content>
-      </ScrollPane>
-      <HBox alignment="CENTER" layoutX="179.0" layoutY="188.0" spacing="20.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
-         <children>
-            <Button fx:id="prevButton" minWidth="70.0" mnemonicParsing="false" onAction="#handlePrev" text="&lt; Previous" />
-            <Label fx:id="pageLabel" alignment="CENTER" text="Page 1 of 1" textAlignment="CENTER" />
-            <Button fx:id="nextButton" minWidth="70.0" mnemonicParsing="false" onAction="#handleNext" text="Next &gt;" />
-         </children>
-         <padding>
-            <Insets left="20.0" right="20.0" />
-         </padding>
-      </HBox>
-   </children>
-</AnchorPane>
+        </HBox>
+    </bottom>
+
+</BorderPane>
