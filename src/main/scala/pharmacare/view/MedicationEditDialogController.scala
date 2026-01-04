@@ -7,8 +7,9 @@ import javafx.stage.FileChooser
 import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
 import javafx.scene.control.Alert.AlertType
+import pharmacare.dao.MedicationDAO
 import scalafx.stage.Stage
-import pharmacare.model.{Medication, MedicationDAO}
+import pharmacare.model.Medication
 import scalafx.Includes.*
 
 class MedicationEditDialogController:

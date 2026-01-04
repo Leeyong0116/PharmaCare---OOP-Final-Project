@@ -1,22 +1,50 @@
 package pharmacare.model
 
-import scalafx.beans.property.{StringProperty, DoubleProperty, IntegerProperty}
+import scalafx.beans.property.{StringProperty, DoubleProperty, IntegerProperty, ObjectProperty}
+import scalikejdbc.* 
+import pharmacare.util.Database
 
 
-class Medication(val nameS: String, val typeS: String, var descriptionS: String, var imagePathS: String):
-  def this() = this("", "", "", "default.png")
+class Medication(nameS: String, categoryS: String, descriptionS: String, priceD: Double, stockI: Int, imagePathS: String):
 
-  val name = new StringProperty(nameS)
-  val medType = new StringProperty(typeS)
-  val description = new StringProperty(descriptionS)
-  val imagePath = new StringProperty(imagePathS)
-  val price = DoubleProperty(0.0)
-  val stock = IntegerProperty(0)
+  var name = StringProperty(nameS)
+  var category = StringProperty(categoryS)
+  var description = StringProperty(descriptionS)
+  var price = DoubleProperty(priceD)
+  var stock = IntegerProperty(stockI)
+  var imagePath = StringProperty(imagePathS)
 
-object Medication:
+  def medType: StringProperty = category
 
-  def apply(nameS: String, typeS: String, descS: String, priceD: Double, stockI: Int, imagePathS: String): Medication =
-    val m = new Medication(nameS, typeS, descS, imagePathS)
-    m.price.value = priceD
-    m.stock.value = stockI
-    m
+end Medication
+
+
+
+object Medication extends Database:
+
+  def initializeTable(): Unit =
+    DB autoCommit { implicit session =>
+      sql"""
+        create table if not exists medication (
+          id int generated always as identity primary key,
+          name varchar(100) not null,
+          category varchar(100),
+          description varchar(500),
+          price double,
+          stock int,
+          image_path varchar(200)
+        )
+      """.execute.apply()
+    }
+
+  def fromResultSet(rs: WrappedResultSet): Medication =
+    new Medication(
+      rs.string("name"),
+      rs.string("category"),
+      rs.string("description"),
+      rs.double("price"),
+      rs.int("stock"),
+      rs.string("image_path")
+    )
+
+end Medication

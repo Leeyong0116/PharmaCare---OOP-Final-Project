@@ -1,6 +1,5 @@
 package pharmacare
 
-
 import javafx.fxml.FXMLLoader
 import javafx.scene.layout.AnchorPane
 import javafx.stage.{Modality, Stage}
@@ -9,75 +8,115 @@ import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import scalafx.scene.image.Image
-import pharmacare.model.{Medication, MedicationDAO}
+import pharmacare.model.{Medication, User}
+import pharmacare.dao.{MedicationDAO, UserDAO} // Ensure you import your DAOs
 import pharmacare.util.Database
-import pharmacare.view.{MainScreenController, MedicationEditDialogController}
-import java.net.URL
+import pharmacare.view.{MainScreenController, MedicationEditDialogController, LoginController}
 import java.io.IOException
 
 object MyApp extends JFXApp3:
 
-  // To know the role of user (Important! need add function to modify the value)
-  var isAdmin: Boolean = true
+  // Variable to store the currently logged-in user
+  var currentUser: Option[User] = None
 
+  // Helper method to check if the current user is an Admin
+  def isAdmin: Boolean = currentUser.exists(_.isAdmin)
+
+  // Hold a reference to the main controller if needed
   var mainController: Option[MainScreenController] = None
 
-
+  // Global reference to the root layout (BorderPane)
   var rootPane: Option[scalafx.scene.layout.BorderPane] = None
 
   override def start(): Unit =
-    
-    Database.setupDB()
-    if (MedicationDAO.getAll().isEmpty) {
-      println(" Database is empty. Seeding test data...")
 
+    // 1. Initialize Database and Tables
+    Database.setupDB()
+
+    // 2. Seed test data if the database is empty
+    if (MedicationDAO.getAll().isEmpty) {
+      println("Database is empty. Seeding test data...")
       MedicationDAO.save(Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50, "default.png"))
       MedicationDAO.save(Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100, "default.png"))
       MedicationDAO.save(Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20, "panadol.png"))
       MedicationDAO.save(Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200, "default.png"))
-
-      println(" Test data inserted!")
-
-      println("Debugging: Testing immediate retrieval...")
-      val checkList = MedicationDAO.getAll()
-      println(s"Count inside MyApp: ${checkList.length}")
-
-      checkList.foreach { m =>
-        println(s"   Found: ${m.name.value} - RM ${m.price.value}")
-      }
+      println("Test data inserted!")
     }
- 
+
+    // 3. Load the Root Layout (The container for all pages)
     val rootResource = getClass.getResource("view/RootLayout.fxml")
     val loader = new FXMLLoader(rootResource)
-    val rootLayout = loader.load[javafx.scene.layout.BorderPane]() 
-    
+    val rootLayout = loader.load[javafx.scene.layout.BorderPane]()
+
+    // Wrap it in ScalaFX BorderPane and assign to global variable
     rootPane = Option(new scalafx.scene.layout.BorderPane(rootLayout))
-    
+
+    // 4. Set up the Primary Stage (Window)
     stage = new PrimaryStage():
       icons += new Image(getClass.getResourceAsStream("/pharmacare/Images/favicon.png"))
       title = "PharmaCare System"
       scene = new Scene(800, 600):
         root = rootPane.get
 
-  
-    showMainScreen()
-    
+    // 5. Show the Login Screen first! (Instead of MainScreen)
+    showLoginScreen()
+
+  /**
+   * Loads and displays the Login Screen.
+   */
+  def showLoginScreen(): Unit = {
+    try {
+      val resource = getClass.getResource("view/Login.fxml")
+      val loader = new FXMLLoader(resource)
+      val loginPage = loader.load[javafx.scene.Parent]()
+
+      // Set the login page into the center of the root layout
+      rootPane.foreach(_.center = loginPage)
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        println("Error loading Login.fxml")
+    }
+  }
+
+  /**
+   * Loads and displays the Main Dashboard (Product List).
+   */
   def showMainScreen(): Unit =
-    val resource = getClass.getResource("view/MainScreen.fxml")
-    val loader = new FXMLLoader(resource)
-    
-    val myInterface = loader.load[javafx.scene.Parent]()
-    val controller = loader.getController[MainScreenController]()
-    mainController = Option(controller) 
+    try {
+      val resource = getClass.getResource("view/MainScreen.fxml")
+      val loader = new FXMLLoader(resource)
 
-    rootPane.foreach(_.center = myInterface)
+      val myInterface = loader.load[javafx.scene.Parent]()
+      val controller = loader.getController[MainScreenController]()
+      mainController = Option(controller)
+
+      rootPane.foreach(_.center = myInterface)
+    } catch {
+      case e: Exception => e.printStackTrace()
+    }
+
+  /**
+   * Loads and displays the Shopping Cart.
+   */
+  def showCart(): Unit = {
+    try {
+      val resource = getClass.getResource("view/Cart.fxml")
+      if (resource == null) {
+        throw new RuntimeException("Cannot find Cart.fxml! Check your file path.")
+      }
+      val loader = new FXMLLoader(resource, null)
+      val cartScreen = loader.load().asInstanceOf[javafx.scene.layout.Pane]
+      rootPane.foreach(_.center = cartScreen)
+    } catch {
+      case e: Exception => e.printStackTrace()
+    }
+  }
   
-  def showWelcome(): Unit =
-    val resource = getClass.getResource("view/Welcome.fxml")
-    val loader = new FXMLLoader(resource)
-    val welcomeInterface = loader.load[javafx.scene.Parent]()
-    rootPane.foreach(_.center = welcomeInterface)
 
+  /**
+   * Opens the Medication Edit Dialog in a popup window.
+   */
   def showMedicationEditDialog(medication: Option[Medication]): Boolean = {
     try
       // Load the fxml file and create a new stage for the popup dialog.
@@ -85,20 +124,21 @@ object MyApp extends JFXApp3:
       val loader = new FXMLLoader(resource)
       val page = loader.load[AnchorPane]()
 
-      // Set medication data to the form.
+      // Create the dialog Stage.
       val dialogStage = new Stage()
       dialogStage.setTitle("Edit Medication")
       dialogStage.initModality(Modality.WINDOW_MODAL)
       dialogStage.initOwner(stage)
       dialogStage.setScene(new Scene(page))
 
-      // Set medication into the controller
+      // Set the medication into the controller.
       val controller = loader.getController[MedicationEditDialogController]()
       controller.dialogStage = dialogStage
 
       if (medication.isDefined) then
         controller.setMedication(medication.get)
 
+      // Show the dialog and wait until the user closes it.
       dialogStage.showAndWait()
 
       controller.okClicked
@@ -109,24 +149,4 @@ object MyApp extends JFXApp3:
         false
   }
 
-
-  def showCart(): Unit = {
-    try {
-
-      val resource = getClass.getResource("view/Cart.fxml")
-      if (resource == null) {
-        throw new RuntimeException("Cannot find Cart.fxml! Check your file path.")
-      }
-
-      val loader = new FXMLLoader(resource, null)
-
-
-      val cartScreen = loader.load().asInstanceOf[javafx.scene.layout.Pane]
-
-      rootPane.foreach(_.center = cartScreen)
-
-    } catch {
-      case e: Exception => e.printStackTrace()
-    }
-  }
 end MyApp

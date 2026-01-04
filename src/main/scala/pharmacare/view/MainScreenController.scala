@@ -4,7 +4,7 @@ import javafx.fxml.FXML
 import javafx.scene.control.TextField
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
-import pharmacare.model.{Medication, MedicationDAO, Cart}
+import pharmacare.model.{Medication, Cart}
 import javafx.scene.control.{Button, TextField, Label}
 import scalafx.scene.control.{Button as ScalaButton, Label as ScalaLabel}
 import scalafx.scene.layout.{FlowPane as ScalaFlowPane, VBox as ScalaVBox}
@@ -13,6 +13,7 @@ import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.scene.control.Alert.AlertType
 import scalafx.geometry.Pos
 import pharmacare.MyApp
+import pharmacare.dao.MedicationDAO
 import scalafx.scene.image.{Image, ImageView}
 import scalafx.scene.control.Spinner
 
