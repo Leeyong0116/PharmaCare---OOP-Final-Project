@@ -1,89 +1,93 @@
 
 .root {
-    -fx-background-color: #EFF2F5;
+    -fx-background-color: #FDF2F8;
 }
 
-
-.header-bar {
-    -fx-background-color: white;
+.pink-header {
+    -fx-background-color: #FFEDFA;
     -fx-padding: 15 30;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);
+    -fx-border-color: transparent transparent #FFB8E0 transparent;
+    -fx-border-width: 0 0 1 0;
 }
 
 .screen-title {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-fill: #333333;
+    -fx-fill: #BE5985;
 }
 
+
+.white-button {
+    -fx-background-color: white;
+    -fx-text-fill: #BE5985;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: #FFB8E0;
+    -fx-cursor: hand;
+    -fx-padding: 8 20;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 1);
+}
+.white-button:hover {
+    -fx-background-color: #FFF0F5;
+}
+
+.pink-button {
+    -fx-background-color: #BE5985;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-cursor: hand;
+    -fx-padding: 10 30;
+    -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.4), 5, 0, 0, 2);
+}
+.pink-button:hover {
+    -fx-background-color: #D65D8E;
+    -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.6), 8, 0, 0, 3);
+}
 
 .profile-card {
     -fx-background-color: white;
-    -fx-background-radius: 8;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 2);
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.15), 15, 0, 0, 5);
     -fx-padding: 40;
     -fx-max-width: 800;
 }
+
 
 .section-title {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: #BE5985;
     -fx-padding: 0 0 10 0;
-    -fx-border-color: transparent transparent #EEEEEE transparent;
+    -fx-border-color: transparent transparent #FFB8E0 transparent;
     -fx-border-width: 0 0 1 0;
 }
 
 
 .field-label {
-    -fx-text-fill: #555555;
-    -fx-font-size: 14px;
+    -fx-text-fill: #888888;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
-
 .text-field, .password-field, .combo-box {
     -fx-background-color: white;
-    -fx-border-color: #D1D5DB;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
+    -fx-border-color: #FFB8E0;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
     -fx-padding: 8;
     -fx-font-size: 14px;
 }
 
 .text-field:focused, .password-field:focused, .combo-box:focused {
     -fx-border-color: #BE5985;
-    -fx-background-color: white;
+    -fx-background-color: #FFF9FC;
 }
-
 
 .text-field:readonly {
-    -fx-background-color: #F9FAFB;
-    -fx-text-fill: #6B7280;
-    -fx-border-color: #E5E7EB;
-}
-
-
-.btn-save {
-    -fx-background-color: #BE5985;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-background-radius: 4;
-    -fx-cursor: hand;
-    -fx-padding: 10 20;
-}
-.btn-save:hover {
-    -fx-background-color: #a0486d;
-}
-
-.btn-back {
-    -fx-background-color: white;
-    -fx-text-fill: #666;
-    -fx-border-color: #D1D5DB;
-    -fx-border-radius: 4;
-    -fx-cursor: hand;
-    -fx-padding: 10 20;
-}
-.btn-back:hover {
-    -fx-background-color: #f3f3f3;
+    -fx-background-color: #F8F8F8;
+    -fx-text-fill: #999;
+    -fx-border-color: #E0E0E0;
 }

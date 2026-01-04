@@ -5,74 +5,107 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
-<?import javafx.scene.shape.Line?>
 
-<VBox alignment="CENTER" spacing="15.0"
-      stylesheets="@../css/Styles.css, @../css/ProfileDialog.css"
-      styleClass="profile-dialog-root"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="pharmacare.view.ProfileDialogController">
+<BorderPane stylesheets="@../css/ProfileScreen.css"
+            styleClass="root"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pharmacare.view.ProfileScreenController">
 
-    <HBox alignment="CENTER_LEFT" spacing="10">
-        <Text styleClass="profile-title" text="Edit Profile" />
-    </HBox>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="pink-header">
+            <Button text="&lt; Back" onAction="#handleBack" styleClass="white-button"/>
 
-    <Line endX="300.0" stroke="#e0e0e0" />
+            <Text text="Edit Profile" styleClass="screen-title"/>
+        </HBox>
+    </top>
 
-    <GridPane hgap="15.0" vgap="15.0">
-        <columnConstraints>
-            <ColumnConstraints halignment="RIGHT" minWidth="90.0" />
-            <ColumnConstraints hgrow="ALWAYS" minWidth="220.0" />
-        </columnConstraints>
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <content>
+                <VBox alignment="TOP_CENTER" spacing="20" style="-fx-background-color: transparent;">
 
-        <Label styleClass="field-label-readonly" text="Email (ID):" />
-        <TextField fx:id="usernameField" editable="false" focusTraversable="false"
-                   styleClass="readonly-input"
-                   GridPane.columnIndex="1" />
+                    <padding>
+                        <Insets top="30" right="30" bottom="30" left="30"/>
+                    </padding>
 
-        <Label styleClass="field-label-readonly" text="Account Type:" GridPane.rowIndex="1" />
-        <TextField fx:id="roleField" editable="false" focusTraversable="false"
-                   styleClass="readonly-input"
-                   GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <VBox styleClass="profile-card" spacing="30">
 
-        <Label styleClass="field-label-normal" text="Password:" GridPane.rowIndex="2" />
-        <PasswordField fx:id="passwordField" promptText="Enter new password" styleClass="modern-input" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <VBox spacing="15">
+                            <Label text="Account Information" styleClass="section-title"/>
 
-        <Label styleClass="field-label-normal" text="State:" GridPane.rowIndex="3" />
-        <ComboBox fx:id="stateBox" maxWidth="Infinity" promptText="Select State" styleClass="modern-input" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                            <GridPane hgap="20" vgap="15">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" />
+                                    <ColumnConstraints percentWidth="50" />
+                                </columnConstraints>
 
-        <Label styleClass="field-label-normal" text="Address:" GridPane.rowIndex="4" />
-        <TextField fx:id="addressField" promptText="House No, Street, Area" styleClass="modern-input" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Email Address (ID)" styleClass="field-label"/>
+                                    <TextField fx:id="usernameField" editable="false" />
+                                </VBox>
 
-        <Label styleClass="field-label-normal" text="Age:" GridPane.rowIndex="5" />
-        <TextField fx:id="ageField" promptText="e.g. 25" styleClass="modern-input" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Account Type" styleClass="field-label"/>
+                                    <TextField fx:id="roleField" editable="false" />
+                                </VBox>
+                            </GridPane>
+                        </VBox>
 
-        <Label styleClass="field-label-normal" text="Gender:" GridPane.rowIndex="6" />
-        <ComboBox fx:id="genderBox" maxWidth="Infinity" promptText="Select Gender" styleClass="modern-input" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                        <VBox spacing="15">
+                            <Label text="Personal Details" styleClass="section-title"/>
 
-        <rowConstraints>
-            <RowConstraints />
-            <RowConstraints />
-            <RowConstraints />
-            <RowConstraints />
-            <RowConstraints />
-            <RowConstraints />
-            <RowConstraints />
-        </rowConstraints>
-    </GridPane>
+                            <GridPane hgap="20" vgap="15">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" />
+                                    <ColumnConstraints percentWidth="50" />
+                                </columnConstraints>
 
-    <Line endX="300.0" stroke="#e0e0e0" />
+                                <VBox spacing="5" GridPane.columnSpan="2" GridPane.rowIndex="0">
+                                    <Label text="Password" styleClass="field-label"/>
+                                    <PasswordField fx:id="passwordField" promptText="Enter new password to change"/>
+                                </VBox>
 
-    <HBox alignment="CENTER_RIGHT" spacing="15.0">
-        <Button cancelButton="true" onAction="#handleCancel" styleClass="white-button" text="Cancel" />
-        <Button defaultButton="true" onAction="#handleSave" styleClass="primary-button" text="Save Changes" />
-    </HBox>
+                                <VBox spacing="5" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                                    <Label text="Street Address" styleClass="field-label"/>
+                                    <TextField fx:id="addressField" promptText="Unit no, Building, Street Name"/>
+                                </VBox>
 
-</VBox>
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                    <Label text="State" styleClass="field-label"/>
+                                    <ComboBox fx:id="stateBox" promptText="Select State" maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                    <Label text="Gender" styleClass="field-label"/>
+                                    <ComboBox fx:id="genderBox" promptText="Select Gender" maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                    <Label text="Age" styleClass="field-label"/>
+                                    <TextField fx:id="ageField" promptText="e.g. 25"/>
+                                </VBox>
+
+                            </GridPane>
+                        </VBox>
+
+                        <HBox alignment="CENTER_RIGHT" spacing="15" style="-fx-padding: 20 0 0 0;">
+                            <Button text="Apply Changes" onAction="#handleSave" styleClass="pink-button"/>
+                        </HBox>
+
+                    </VBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

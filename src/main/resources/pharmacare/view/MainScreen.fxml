@@ -30,7 +30,11 @@
                                 <Image url="@../Images/favicon.png" />
                             </image>
                         </ImageView>
-                        <Button fx:id="addMedButton" text="Add New" styleClass="white-button" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="25.0" prefWidth="98.0"/>
+
+
+                        <Button text="Profile" styleClass="white-button" onAction="#handleProfile" prefHeight="30.0" />
+
+                        <Button fx:id="addMedButton" text="Add New" styleClass="white-button" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="30.0" prefWidth="98.0"/>
                     </children>
                     <padding>
                         <Insets bottom="10.0" left="50.0" right="50.0" top="10.0" />
@@ -45,7 +49,7 @@
                             </image>
                         </ImageView>
 
-                        <TextField fx:id="searchField" styleClass="search-field" onAction="#handleSearch" prefHeight="25.0" prefWidth="300.0" />
+                        <TextField fx:id="searchField" styleClass="search-field" onAction="#handleSearch" promptText="Search for medication..." prefHeight="25.0" prefWidth="300.0" />
 
                         <Button text="Search" styleClass="white-button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleSearch" prefHeight="25.0" />
                         <Button text="Clear" styleClass="white-button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleClear" prefHeight="25.0" />

@@ -17,6 +17,7 @@ import pharmacare.dao.MedicationDAO
 import pharmacare.util.{AlertUtil, ImageUtil, FormatUtil}
 import scalafx.scene.image.{Image, ImageView}
 import scalafx.scene.control.Spinner
+import pharmacare.view.ProfileScreenController
 
 class MainScreenController:
 
@@ -39,6 +40,12 @@ class MainScreenController:
     refreshDisplay()
   }
 
+  @FXML
+  def handleProfile(): Unit = {
+    println("Navigating to Profile Page...")
+    MyApp.showProfileScreen()
+  }
+  
   // Navigation & Actions
 
   @FXML
@@ -72,6 +79,8 @@ class MainScreenController:
   def handleViewCart(): Unit = {
     MyApp.showCart()
   }
+
+
 
   // Core Display Logic =
 

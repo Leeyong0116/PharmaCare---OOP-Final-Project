@@ -28,12 +28,14 @@ object Database extends Database {
 
 
       if (UserDAO.find("admin").isEmpty) {
-        UserDAO.save(User("admin", "admin123", "ADMIN"))
+        // username, pass, role, address, state, age, gender
+        UserDAO.save(User("admin", "admin123", "ADMIN", "HQ Tower", "Kuala Lumpur", 30, "Male"))
         println("Admin account created.")
       }
 
+
       if (UserDAO.find("user").isEmpty) {
-        UserDAO.save(User("user", "user123", "USER"))
+        UserDAO.save(User("user", "user123", "USER", "No.123 Jalan ABC", "Selangor", 25, "Female"))
         println("User account created.")
       }
 

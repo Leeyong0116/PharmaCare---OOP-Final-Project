@@ -9,9 +9,10 @@ import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import scalafx.scene.image.Image
 import pharmacare.model.{Medication, User}
-import pharmacare.dao.{MedicationDAO, UserDAO} // Ensure you import your DAOs
-import pharmacare.util.Database
-import pharmacare.view.{MainScreenController, MedicationEditDialogController, LoginController}
+import pharmacare.dao.{MedicationDAO, UserDAO}
+import pharmacare.util.{AlertUtil, Database}
+import pharmacare.view.{LoginController, MainScreenController, MedicationEditDialogController}
+
 import java.io.IOException
 
 object MyApp extends JFXApp3:
@@ -147,6 +148,23 @@ object MyApp extends JFXApp3:
       case e: IOException =>
         e.printStackTrace()
         false
+  }
+
+  def showProfileScreen(): Unit = {
+    try {
+     
+      val resource = getClass.getResource("view/ProfileScreen.fxml")
+      val loader = new FXMLLoader(resource)
+      val profilePage = loader.load[javafx.scene.Parent]()
+
+      
+      rootPane.foreach(_.center = profilePage)
+
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        AlertUtil.showError("Error", "Could not load profile page", e.getMessage)
+    }
   }
 
 end MyApp
