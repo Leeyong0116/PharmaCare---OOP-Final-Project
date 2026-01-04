@@ -55,7 +55,7 @@
         </VBox>
 
         <HBox alignment="CENTER_LEFT">
-            <CheckBox styleClass="remember-checkbox" text="Remember me" />
+            <CheckBox fx:id="rememberMeCheckBox" styleClass="remember-checkbox" text="Remember me" />
             <Region HBox.hgrow="ALWAYS" />
             <Hyperlink styleClass="forgot-link" text="Forgot Password?" />
         </HBox>

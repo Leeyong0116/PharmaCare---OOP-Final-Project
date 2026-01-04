@@ -1,15 +1,15 @@
 package pharmacare.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, Label, PasswordField, TextField}
+import javafx.scene.control.{Button, CheckBox, Label, PasswordField, TextField}
 import javafx.scene.text.Text
 import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
 import pharmacare.model.User
+import java.util.prefs.Preferences
 
 class LoginController:
-
 
   @FXML var signInButton: Button = _
   @FXML var signUpButton: Button = _
@@ -20,20 +20,44 @@ class LoginController:
   @FXML var titleText: Text = _
   @FXML var submitButton: Button = _
 
+
+  @FXML var rememberMeCheckBox: CheckBox = _
+
+
   var isLoginMode: Boolean = true
 
+
+  val prefs: Preferences = Preferences.userNodeForPackage(classOf[LoginController])
+  val PREF_USER = "username"
+  val PREF_PASS = "password"
+  val PREF_REMEMBER = "remember_me"
+
+  // === 初始化 ===
   @FXML
   def initialize(): Unit = {
+
     if (signInButton != null && signUpButton != null) {
       signInButton.getStyleClass.remove("tab-active")
       signUpButton.getStyleClass.remove("tab-active")
-
-      // 默认选中 Sign In
       signInButton.getStyleClass.add("tab-active")
 
       isLoginMode = true
       if (titleText != null) titleText.setText("Welcome Back!")
       if (submitButton != null) submitButton.setText("Login")
+    }
+
+
+    if (rememberMeCheckBox != null) {
+      val isRemembered = prefs.getBoolean(PREF_REMEMBER, false)
+      if (isRemembered) {
+
+        val savedUser = prefs.get(PREF_USER, "")
+        val savedPass = prefs.get(PREF_PASS, "")
+
+        usernameField.setText(savedUser)
+        passwordField.setText(savedPass)
+        rememberMeCheckBox.setSelected(true)
+      }
     }
   }
 
@@ -64,7 +88,7 @@ class LoginController:
 
     if (errorLabel != null) errorLabel.setVisible(false)
 
-  // === submit ===
+
   @FXML
   def handleSubmit(event: ActionEvent): Unit =
     val username = usernameField.getText.trim
@@ -79,21 +103,36 @@ class LoginController:
     else
       handleRegister(username, password)
 
-  // login
+
   def handleLogin(user: String, pass: String): Unit =
     val userOpt = UserDAO.find(user)
     userOpt match
       case Some(u) if u.password == pass =>
         println(s"Login success: ${u.username}")
+
+
+        //  save user info to local storage
+        if (rememberMeCheckBox.isSelected) {
+
+          prefs.put(PREF_USER, user)
+          prefs.put(PREF_PASS, pass)
+          prefs.putBoolean(PREF_REMEMBER, true)
+        } else {
+
+          prefs.remove(PREF_USER)
+          prefs.remove(PREF_PASS)
+          prefs.putBoolean(PREF_REMEMBER, false)
+        }
+
         MyApp.currentUser = Some(u)
         MyApp.showMainScreen()
+
       case _ =>
         showError("Invalid email or password.")
 
 
   def handleRegister(user: String, pass: String): Unit =
-
-
+    // 1. 验证 Email
     if !isValidEmail(user) then
       showError("Invalid Email format (e.g., test@email.com)")
       return
@@ -103,13 +142,10 @@ class LoginController:
       showError("Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
       return
 
-
     if UserDAO.find(user).isDefined then
       showError("User already exists. Please login.")
     else
-
       val role = if (user.toLowerCase.contains("admin")) "ADMIN" else "USER"
-
       val newUser = new User(user, pass, role)
       UserDAO.save(newUser)
 
@@ -117,17 +153,11 @@ class LoginController:
       MyApp.currentUser = Some(newUser)
       MyApp.showMainScreen()
 
-
-
-
+  // validation logic
   def isValidEmail(email: String): Boolean =
-
     val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
     email.matches(emailRegex)
 
-  /**
-   formula check password strength
-   */
   def isValidPassword(pass: String): Boolean =
     val passwordRegex = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$"
     pass.matches(passwordRegex)
