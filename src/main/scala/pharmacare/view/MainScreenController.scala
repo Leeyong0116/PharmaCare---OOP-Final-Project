@@ -41,11 +41,18 @@ class MainScreenController:
   }
 
   @FXML
+  def handleOrderHistory(): Unit = {
+    println("Navigating to Order History Page...")
+    MyApp.showOrderHistoryScreen()
+  }
+
+
+  @FXML
   def handleProfile(): Unit = {
     println("Navigating to Profile Page...")
     MyApp.showProfileScreen()
   }
-  
+
   // Navigation & Actions
 
   @FXML

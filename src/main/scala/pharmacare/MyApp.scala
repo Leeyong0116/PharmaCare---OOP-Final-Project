@@ -167,4 +167,14 @@ object MyApp extends JFXApp3:
     }
   }
 
+  def showOrderHistoryScreen(): Unit = {
+    try {
+      val resource = getClass.getResource("view/OrderHistoryScreen.fxml")
+      val loader = new FXMLLoader(resource)
+      val page = loader.load[javafx.scene.Parent]()
+      rootPane.foreach(_.center = page)
+    } catch {
+      case e: Exception => e.printStackTrace()
+    }
+  }
 end MyApp

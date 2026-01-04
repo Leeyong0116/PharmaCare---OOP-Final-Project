@@ -4,7 +4,7 @@ import javafx.fxml.FXML
 import javafx.scene.control.{ComboBox, PasswordField, TextField}
 import pharmacare.model.User
 import pharmacare.dao.UserDAO
-import pharmacare.util.AlertUtil
+import pharmacare.util.{AlertUtil, ValidationUtil} // ✅ 引入 ValidationUtil
 import pharmacare.MyApp
 
 class ProfileScreenController:
@@ -21,24 +21,25 @@ class ProfileScreenController:
 
   @FXML
   def initialize(): Unit = {
-
-    stateBox.getItems.addAll("Selangor", "Kuala Lumpur", "Penang", "Johor", "Perak", "Melaka", "Sabah", "Sarawak", "Other")
-    genderBox.getItems.addAll("Male", "Female", "Prefer not to say")
-
+    if (stateBox != null) {
+      stateBox.getItems.addAll("Selangor", "Kuala Lumpur", "Penang", "Johor", "Perak", "Melaka", "Sabah", "Sarawak", "Other")
+    }
+    if (genderBox != null) {
+      genderBox.getItems.addAll("Male", "Female", "Prefer not to say")
+    }
     MyApp.currentUser.foreach(setUser)
   }
 
   def setUser(u: User): Unit = {
     this.user = u
-    usernameField.setText(u.username)
-    roleField.setText(u.role)
-    passwordField.setText(u.password)
-    addressField.setText(u.address)
-    stateBox.setValue(u.state)
-    ageField.setText(u.age.toString)
-    genderBox.setValue(u.gender)
+    if (usernameField != null) usernameField.setText(u.username)
+    if (roleField != null) roleField.setText(u.role)
+    if (passwordField != null) passwordField.setText(u.password)
+    if (addressField != null) addressField.setText(Option(u.address).getOrElse(""))
+    if (stateBox != null) stateBox.setValue(Option(u.state).getOrElse("Selangor"))
+    if (ageField != null) ageField.setText(u.age.toString)
+    if (genderBox != null) genderBox.setValue(Option(u.gender).getOrElse("Prefer not to say"))
   }
-
 
   @FXML
   def handleBack(): Unit = {
@@ -47,22 +48,34 @@ class ProfileScreenController:
 
   @FXML
   def handleSave(): Unit = {
+    val newPass = passwordField.getText
 
-    if (isInputValid()) {
-      val updatedUser = user.copy(
-        password = passwordField.getText,
-        address = addressField.getText,
-        state = stateBox.getValue,
-        age = try { ageField.getText.toInt } catch { case _ => 0 },
-        gender = genderBox.getValue
+
+    if (!ValidationUtil.isValidPassword(newPass)) {
+      AlertUtil.showError(
+        "Weak Password",
+        "Password Update Failed",
+        "Password must be 8+ chars, with Upper, Lower, Digit & Symbol."
       )
-      UserDAO.update(updatedUser)
-      MyApp.currentUser = Some(updatedUser)
-      AlertUtil.showInformation("Success", "Profile Updated", "Changes saved successfully.")
+      return
     }
+
+    if (stateBox.getValue == null) {
+      AlertUtil.showError("Missing Field", "Error", "Please select a State.")
+      return
+    }
+
+    val updatedUser = user.copy(
+      password = newPass,
+      address = addressField.getText,
+      state = stateBox.getValue,
+      age = try { ageField.getText.toInt } catch { case _ => 0 },
+      gender = genderBox.getValue
+    )
+
+    UserDAO.update(updatedUser)
+    MyApp.currentUser = Some(updatedUser)
+    AlertUtil.showInformation("Success", "Profile Updated", "Changes saved successfully.")
   }
-
-
-  def isInputValid(): Boolean = true
 
 end ProfileScreenController

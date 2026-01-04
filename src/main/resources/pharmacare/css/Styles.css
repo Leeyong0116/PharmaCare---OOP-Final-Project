@@ -39,3 +39,59 @@
     -fx-background-radius: 20;
     -fx-cursor: hand;
 }
+
+
+.account-menu-button {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: #FFB8E0;
+    -fx-cursor: hand;
+    -fx-padding: 5 15 5 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 1);
+}
+
+.account-menu-button:hover {
+    -fx-background-color: #FFF0F5;
+}
+
+.account-menu-button .label {
+    -fx-text-fill: #BE5985;
+    -fx-font-weight: bold;
+}
+
+.account-menu-button .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.account-menu-button .arrow {
+    -fx-background-color: #BE5985;
+}
+
+
+.context-menu {
+    -fx-background-color: white;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-color: #FFB8E0;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);
+}
+
+
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 8 15 8 15;
+}
+
+.menu-item .label {
+    -fx-text-fill: #555555;
+}
+
+
+.menu-item:focused {
+    -fx-background-color: #FFF0F5;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: #BE5985;
+}

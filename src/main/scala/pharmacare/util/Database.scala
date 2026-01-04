@@ -1,8 +1,11 @@
 package pharmacare.util
 
 import scalikejdbc.*
-import pharmacare.dao.{UserDAO, CartItemDAO, MedicationDAO}
+import pharmacare.dao.{UserDAO, CartItemDAO, MedicationDAO, OrderDAO}
 import pharmacare.model.{User, Medication}
+import pharmacare.util.DatabaseSeeder
+
+
 
 trait Database:
   val derbyDriverClassname = "org.apache.derby.jdbc.EmbeddedDriver"
@@ -25,10 +28,11 @@ object Database extends Database {
       MedicationDAO.initializeTable()
       UserDAO.initializeTable()
       CartItemDAO.initializeTable()
+      OrderDAO.initializeTable()
 
 
       if (UserDAO.find("admin").isEmpty) {
-        // username, pass, role, address, state, age, gender
+       
         UserDAO.save(User("admin", "admin123", "ADMIN", "HQ Tower", "Kuala Lumpur", 30, "Male"))
         println("Admin account created.")
       }
@@ -39,6 +43,8 @@ object Database extends Database {
         println("User account created.")
       }
 
+      DatabaseSeeder.seed()
+      
       hasDBInitialize = true
     }
   }

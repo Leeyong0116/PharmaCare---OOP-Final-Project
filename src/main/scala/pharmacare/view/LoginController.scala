@@ -7,12 +7,12 @@ import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
 import pharmacare.model.User
-import pharmacare.util.AlertUtil
+import pharmacare.util.{AlertUtil, ValidationUtil} // ✅ 确保引入 ValidationUtil
 import java.util.prefs.Preferences
 import scala.util.Random
 
-
 class LoginController:
+
 
   @FXML var signInButton: Button = _
   @FXML var signUpButton: Button = _
@@ -23,13 +23,12 @@ class LoginController:
   @FXML var titleText: Text = _
   @FXML var submitButton: Button = _
 
-
   @FXML var rememberMeCheckBox: CheckBox = _
 
 
   var isLoginMode: Boolean = true
 
-
+  // === Preferences (Remember Me) ===
   val prefs: Preferences = Preferences.userNodeForPackage(classOf[LoginController])
   val PREF_USER = "username"
   val PREF_PASS = "password"
@@ -53,7 +52,6 @@ class LoginController:
     if (rememberMeCheckBox != null) {
       val isRemembered = prefs.getBoolean(PREF_REMEMBER, false)
       if (isRemembered) {
-
         val savedUser = prefs.get(PREF_USER, "")
         val savedPass = prefs.get(PREF_PASS, "")
 
@@ -63,7 +61,6 @@ class LoginController:
       }
     }
   }
-
 
   @FXML
   def switchToSignIn(event: ActionEvent): Unit =
@@ -91,21 +88,20 @@ class LoginController:
 
     if (errorLabel != null) errorLabel.setVisible(false)
 
-
   @FXML
   def handleSubmit(event: ActionEvent): Unit =
     val username = usernameField.getText.trim
     val password = passwordField.getText.trim
 
-    if username.isEmpty || password.isEmpty then
+    if (username.isEmpty || password.isEmpty) {
       showError("Please enter email and password.")
       return
+    }
 
-    if isLoginMode then
+    if (isLoginMode)
       handleLogin(username, password)
     else
       handleRegister(username, password)
-
 
   def handleLogin(user: String, pass: String): Unit =
     val userOpt = UserDAO.find(user)
@@ -113,15 +109,12 @@ class LoginController:
       case Some(u) if u.password == pass =>
         println(s"Login success: ${u.username}")
 
-
-        //  save user info to local storage
+        // Handle Remember Me
         if (rememberMeCheckBox.isSelected) {
-
           prefs.put(PREF_USER, user)
           prefs.put(PREF_PASS, pass)
           prefs.putBoolean(PREF_REMEMBER, true)
         } else {
-
           prefs.remove(PREF_USER)
           prefs.remove(PREF_PASS)
           prefs.putBoolean(PREF_REMEMBER, false)
@@ -135,19 +128,20 @@ class LoginController:
 
 
   def handleRegister(user: String, pass: String): Unit =
-    // 1. 验证 Email
-    if !isValidEmail(user) then
+
+    if (!ValidationUtil.isValidEmail(user)) {
       showError("Invalid Email format (e.g., test@email.com)")
       return
+    }
 
-
-    if !isValidPassword(pass) then
+    if (!ValidationUtil.isValidPassword(pass)) {
       showError("Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
       return
+    }
 
-    if UserDAO.find(user).isDefined then
+    if (UserDAO.find(user).isDefined) {
       showError("User already exists. Please login.")
-    else
+    } else {
       val role = if (user.toLowerCase.contains("admin")) "ADMIN" else "USER"
       val newUser = new User(user, pass, role)
       UserDAO.save(newUser)
@@ -155,21 +149,8 @@ class LoginController:
       println(s"Register success: $user")
       MyApp.currentUser = Some(newUser)
       MyApp.showMainScreen()
-
-  // validation logic
-  def isValidEmail(email: String): Boolean =
-    val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
-    email.matches(emailRegex)
-
-  def isValidPassword(pass: String): Boolean =
-    val passwordRegex = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,}$"
-    pass.matches(passwordRegex)
-
-  def showError(msg: String): Unit =
-    if (errorLabel != null) {
-      errorLabel.setText(msg)
-      errorLabel.setVisible(true)
     }
+
 
   @FXML
   def handleForgotPassword(event: ActionEvent): Unit = {
@@ -189,7 +170,6 @@ class LoginController:
     println(s" [SIMULATION] Verification Code for $email: $verificationCode")
     println("==========================================")
 
-
     val codeOpt = AlertUtil.showInput(
       "Verification",
       "Code Sent",
@@ -201,19 +181,23 @@ class LoginController:
       return
     }
 
-
     val newPassOpt = AlertUtil.showInput("New Password", "Verification Successful", "Enter your new password:")
     if (newPassOpt.isEmpty) return
     val newPass = newPassOpt.get
 
-
-    if (!isValidPassword(newPass)) {
+    if (!ValidationUtil.isValidPassword(newPass)) {
       AlertUtil.showError("Error", "Weak Password", "Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
       return
     }
 
     UserDAO.updatePassword(email, newPass)
-
     AlertUtil.showInformation("Success", "Password Reset", "Your password has been updated. Please login.")
   }
+
+  def showError(msg: String): Unit =
+    if (errorLabel != null) {
+      errorLabel.setText(msg)
+      errorLabel.setVisible(true)
+    }
+
 end LoginController

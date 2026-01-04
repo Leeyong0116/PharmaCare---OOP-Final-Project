@@ -1,7 +1,7 @@
 package pharmacare.model
 
 import scalafx.beans.property.{StringProperty, DoubleProperty, IntegerProperty, ObjectProperty}
-import scalikejdbc.* 
+import scalikejdbc.*
 import pharmacare.util.Database
 
 

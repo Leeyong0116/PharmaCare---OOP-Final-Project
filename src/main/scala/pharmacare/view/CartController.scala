@@ -2,7 +2,7 @@ package pharmacare.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.{Label, TableColumn, TableView}
-import pharmacare.model.{Cart, Medication}
+import pharmacare.model.{Cart, Medication, CartItem}
 import pharmacare.MyApp
 import scalafx.Includes.*
 import javafx.event.ActionEvent
@@ -10,43 +10,44 @@ import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import scalafx.collections.ObservableBuffer
 import scalafx.beans.property.{ReadOnlyObjectWrapper, ReadOnlyStringWrapper}
+import pharmacare.dao.OrderDAO
+import pharmacare.util.AlertUtil
 
 class CartController:
-
-  case class CartItem(medication: Medication , quantity: Int)
 
   @FXML var cartTable: TableView[CartItem] = _
   @FXML var nameColumn: TableColumn[CartItem, String] = _
   @FXML var priceColumn: TableColumn[CartItem, Double] = _
-  @FXML var quantityColumn: TableColumn[CartItem, Int] = _ 
+  @FXML var quantityColumn: TableColumn[CartItem, Int] = _
   @FXML var totalLabel: Label = _
 
   @FXML
   def initialize(): Unit = {
-    loadCartData()
+    refreshTable()
   }
 
-  def loadCartData(): Unit = {
-    val allMeds =Cart.items
-    // Group by name
-    val groupedMap = allMeds.groupBy(_.name.value)
 
-    val displayList = groupedMap.map { case(_, medList) =>
-      CartItem(medList.head, medList.size)
-    }.toSeq
+  def refreshTable(): Unit = {
 
-    cartTable.setItems(ObservableBuffer.from(displayList))
+    val cartData = Cart.items
+
+    cartTable.setItems(cartData)
 
     nameColumn.cellValueFactory = cellData => cellData.value.medication.name
-    priceColumn.cellValueFactory = cellData => ReadOnlyObjectWrapper(cellData.value.medication.price.value)
 
-    quantityColumn.cellValueFactory = cellData => ReadOnlyObjectWrapper(cellData.value.quantity)
+    priceColumn.cellValueFactory = cellData =>
+      ReadOnlyObjectWrapper(cellData.value.medication.price.value)
+
+
+    quantityColumn.cellValueFactory = cellData =>
+      ReadOnlyObjectWrapper(cellData.value.quantity.value)
 
     updateTotal()
   }
 
   def updateTotal(): Unit = {
-    val total = Cart.getTotalPrice
+
+    val total = Cart.items.map(item => item.medication.price.value * item.quantity.value).sum
     totalLabel.setText(f"Total: RM $total%.2f")
   }
 
@@ -56,29 +57,35 @@ class CartController:
   }
 
   @FXML
-  def handleCheckout(event: ActionEvent): Unit = {
+  def handleCheckout(): Unit = {
     if (Cart.items.isEmpty) {
-      new Alert(AlertType.Warning) {
-        initOwner(MyApp.stage)
-        title = "Empty Cart"
-        headerText = "No Items"
-        contentText = "Please add items before checking out."
-      }.showAndWait()
-    } else {
-      val total = Cart.getTotalPrice
+      AlertUtil.showWarning("Empty Cart", "No items", "Please add items first.")
+      return
+    }
 
-      new Alert(AlertType.Information) {
-        initOwner(MyApp.stage)
-        title = "Checkout"
-        headerText = "Payment Successful!"
-        contentText = f"You have paid RM $total%.2f.\nThank you for shopping!"
-      }.showAndWait()
+    val currentUser = MyApp.currentUser.getOrElse {
+      AlertUtil.showError("Error", "Not Logged In", "Please login to checkout.")
+      return
+    }
+
+    val total = Cart.items.map(i => i.medication.price.value * i.quantity.value).sum
+
+    val success = OrderDAO.createOrder(currentUser.username, Cart.items.toList, total)
+
+    if (success) {
 
       Cart.clear()
-      loadCartData()
+      refreshTable()
       updateTotal()
+
+      if (AlertUtil.showConfirmation("Success", "Order Placed!", "Your order has been saved. View Order History?")) {
+        MyApp.showOrderHistoryScreen()
+      } else {
+        MyApp.showMainScreen()
+      }
+    } else {
+      AlertUtil.showError("Error", "Transaction Failed", "Could not save order. Please try again.")
     }
   }
 
 end CartController
-
