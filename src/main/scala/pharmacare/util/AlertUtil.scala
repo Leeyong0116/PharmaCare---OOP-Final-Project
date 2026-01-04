@@ -1,8 +1,7 @@
 package pharmacare.util
 
-import scalafx.scene.control.Alert
+import scalafx.scene.control.{Alert, TextInputDialog, ButtonType}
 import scalafx.scene.control.Alert.AlertType
-import scalafx.scene.control.ButtonType
 import pharmacare.MyApp
 
 object AlertUtil {
@@ -50,5 +49,15 @@ object AlertUtil {
       case Some(ButtonType.OK) => true
       case _ => false
     }
+  }
+
+  def showInput(titleStr: String, header: String, content: String): Option[String] = {
+    val dialog = new TextInputDialog() {
+      initOwner(MyApp.stage)
+      title = titleStr
+      headerText = header
+      contentText = content
+    }
+    dialog.showAndWait()
   }
 }

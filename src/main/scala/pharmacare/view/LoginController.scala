@@ -7,7 +7,10 @@ import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
 import pharmacare.model.User
+import pharmacare.util.AlertUtil
 import java.util.prefs.Preferences
+import scala.util.Random
+
 
 class LoginController:
 
@@ -168,4 +171,49 @@ class LoginController:
       errorLabel.setVisible(true)
     }
 
+  @FXML
+  def handleForgotPassword(event: ActionEvent): Unit = {
+
+    val emailOpt = AlertUtil.showInput("Forgot Password", "Reset Password Request", "Please enter your registered email:")
+
+    if (emailOpt.isEmpty || emailOpt.get.trim.isEmpty) return
+    val email = emailOpt.get
+
+    if (UserDAO.find(email).isEmpty) {
+      AlertUtil.showError("Error", "User Not Found", "The email provided does not exist.")
+      return
+    }
+
+    val verificationCode = (100000 + Random.nextInt(900000)).toString
+    println("==========================================")
+    println(s" [SIMULATION] Verification Code for $email: $verificationCode")
+    println("==========================================")
+
+
+    val codeOpt = AlertUtil.showInput(
+      "Verification",
+      "Code Sent",
+      "Please enter the 6-digit code shown in console:"
+    )
+
+    if (codeOpt.isEmpty || codeOpt.get != verificationCode) {
+      AlertUtil.showError("Error", "Verification Failed", "Invalid verification code!")
+      return
+    }
+
+
+    val newPassOpt = AlertUtil.showInput("New Password", "Verification Successful", "Enter your new password:")
+    if (newPassOpt.isEmpty) return
+    val newPass = newPassOpt.get
+
+
+    if (!isValidPassword(newPass)) {
+      AlertUtil.showError("Error", "Weak Password", "Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
+      return
+    }
+
+    UserDAO.updatePassword(email, newPass)
+
+    AlertUtil.showInformation("Success", "Password Reset", "Your password has been updated. Please login.")
+  }
 end LoginController

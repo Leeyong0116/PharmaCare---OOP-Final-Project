@@ -37,4 +37,13 @@ object UserDAO extends Database {
         .update.apply()
     }
   }
+
+
+  // update password for a user
+  def updatePassword(username: String, newPass: String): Unit = {
+    DB autoCommit { implicit session =>
+      sql"update app_user set password = ${newPass} where username = ${username}"
+        .update.apply()
+    }
+  }
 }

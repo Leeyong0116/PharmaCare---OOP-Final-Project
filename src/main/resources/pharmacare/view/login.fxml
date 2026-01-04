@@ -57,7 +57,7 @@
         <HBox alignment="CENTER_LEFT">
             <CheckBox fx:id="rememberMeCheckBox" styleClass="remember-checkbox" text="Remember me" />
             <Region HBox.hgrow="ALWAYS" />
-            <Hyperlink styleClass="forgot-link" text="Forgot Password?" />
+            <Hyperlink styleClass="forgot-link" text="Forgot Password?" onAction="#handleForgotPassword"/>
         </HBox>
 
         <Button fx:id="submitButton" defaultButton="true" maxWidth="Infinity" onAction="#handleSubmit" styleClass="primary-button" text="Login" />
