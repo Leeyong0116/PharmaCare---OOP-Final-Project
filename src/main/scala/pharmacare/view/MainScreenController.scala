@@ -40,6 +40,14 @@ class MainScreenController:
     refreshDisplay()
   }
 
+
+  @FXML
+  def handleLogout(): Unit = {
+    println("User logged out.")
+    MyApp.currentUser = None
+    MyApp.showLoginScreen()
+  }
+
   @FXML
   def handleOrderHistory(): Unit = {
     println("Navigating to Order History Page...")

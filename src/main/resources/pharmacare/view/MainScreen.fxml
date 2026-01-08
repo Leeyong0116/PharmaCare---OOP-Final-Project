@@ -6,6 +6,7 @@
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -36,8 +37,11 @@
                         <MenuButton text="My Account" styleClass="account-menu-button" prefHeight="30.0">
                             <items>
                                 <MenuItem text="My Profile" onAction="#handleProfile"/>
-
                                 <MenuItem text="Order History" onAction="#handleOrderHistory"/>
+
+                                <SeparatorMenuItem />
+
+                                <MenuItem text="Logout" onAction="#handleLogout"/>
                             </items>
                         </MenuButton>
 
