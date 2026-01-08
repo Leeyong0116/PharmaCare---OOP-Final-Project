@@ -7,7 +7,8 @@ case class Order(
                   username: String,
                   orderDate: String,
                   totalAmount: Double,
-                  status: String = "Completed"
+                  status: String,
+                  paymentMethod: String
                 )
 
 

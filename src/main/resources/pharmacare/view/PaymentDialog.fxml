@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+
+<VBox alignment="CENTER" spacing="20.0"
+      style="-fx-background-color: white; -fx-padding: 30; -fx-border-color: #BE5985; -fx-border-width: 2;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pharmacare.view.PaymentController">
+
+    <Label text="Checkout Securely" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #BE5985;" />
+
+    <Label fx:id="amountLabel" text="Total: RM 0.00" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+    <Label text="Select Payment Method:" style="-fx-text-fill: #666;" />
+
+    <VBox spacing="10" alignment="CENTER" prefWidth="300">
+
+        <Button text="Credit / Debit Card" onAction="#handleCard"
+                maxWidth="Infinity"
+                style="-fx-background-color: #34495E; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10; -fx-cursor: hand;"/>
+
+        <Button text=" Touch 'n Go eWallet" onAction="#handleTnG"
+                maxWidth="Infinity"
+                style="-fx-background-color: #005EB8; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10; -fx-cursor: hand;"/>
+
+        <Button text="Cash on Delivery" onAction="#handleCOD"
+                maxWidth="Infinity"
+                style="-fx-background-color: #27AE60; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10; -fx-cursor: hand;"/>
+
+    </VBox>
+
+    <Button text="Cancel" onAction="#handleCancel" style="-fx-background-color: transparent; -fx-text-fill: #999; -fx-underline: true; -fx-cursor: hand;"/>
+
+</VBox>

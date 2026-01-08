@@ -60,7 +60,11 @@ class OrderHistoryController:
             new ScalaLabel(order.status) {
               styleClass.add("order-status")
             },
-        
+
+            new ScalaLabel(s"(${order.paymentMethod})") {
+              style = "-fx-text-fill: #888; -fx-font-size: 12px; -fx-padding: 2 0 0 5;"
+            },
+
             new ScalaHBox {
               hgrow = Priority.Always
               alignment = Pos.CenterRight

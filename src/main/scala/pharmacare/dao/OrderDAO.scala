@@ -11,7 +11,7 @@ object OrderDAO extends Database {
   def initializeTable(): Unit = {
     DB autoCommit { implicit session =>
 
-      // generate table if not exists
+     
       if (DB.getTable("APP_ORDER").isEmpty) {
         sql"""
           create table app_order (
@@ -19,11 +19,11 @@ object OrderDAO extends Database {
             username varchar(64) not null,
             order_date varchar(64) not null,
             total_amount double not null,
-            status varchar(20)
+            status varchar(20),
+            payment_method varchar(50) 
           )
         """.execute.apply()
       }
-
 
       if (DB.getTable("ORDER_ITEM").isEmpty) {
         sql"""
@@ -39,19 +39,16 @@ object OrderDAO extends Database {
     }
   }
 
-  // create order and insert into order_item table
-  def createOrder(username: String, cartItems: Seq[CartItem], total: Double): Boolean = {
+
+  def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Boolean = {
     try {
       DB localTx { implicit session =>
-
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
-
         val orderId = sql"""
-          insert into app_order (username, order_date, total_amount, status)
-          values ($username, $now, $total, 'Completed')
+          insert into app_order (username, order_date, total_amount, status, payment_method)
+          values ($username, $now, $total, 'Completed', $paymentMethod)
         """.updateAndReturnGeneratedKey.apply().toInt
-
 
         cartItems.foreach { item =>
           sql"""
@@ -68,19 +65,17 @@ object OrderDAO extends Database {
     }
   }
 
-
   def getHistory(username: String): List[(Order, List[OrderItem])] = {
     DB readOnly { implicit session =>
-
       val orders = sql"select * from app_order where username = $username order by id desc"
         .map(rs => Order(
           rs.int("id"),
           rs.string("username"),
           rs.string("order_date"),
           rs.double("total_amount"),
-          rs.string("status")
+          rs.string("status"),
+          rs.string("payment_method") 
         )).list.apply()
-
 
       orders.map { order =>
         val items = sql"select * from order_item where order_id = ${order.id}"
@@ -92,7 +87,7 @@ object OrderDAO extends Database {
             rs.double("price")
           )).list.apply()
 
-        (order, items) 
+        (order, items)
       }
     }
   }

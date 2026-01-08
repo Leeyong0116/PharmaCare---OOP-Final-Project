@@ -1,15 +1,13 @@
 package pharmacare.view
 
-import javafx.fxml.FXML
+import javafx.fxml.{FXML, FXMLLoader}
 import javafx.scene.control.{Label, TableColumn, TableView}
-import pharmacare.model.{Cart, Medication, CartItem}
+import javafx.scene.{Parent, Scene}
+import javafx.stage.{Modality, Stage}
+import pharmacare.model.{Cart, CartItem}
 import pharmacare.MyApp
 import scalafx.Includes.*
-import javafx.event.ActionEvent
-import scalafx.scene.control.Alert
-import scalafx.scene.control.Alert.AlertType
-import scalafx.collections.ObservableBuffer
-import scalafx.beans.property.{ReadOnlyObjectWrapper, ReadOnlyStringWrapper}
+import scalafx.beans.property.ReadOnlyObjectWrapper
 import pharmacare.dao.OrderDAO
 import pharmacare.util.AlertUtil
 
@@ -26,18 +24,14 @@ class CartController:
     refreshTable()
   }
 
-
   def refreshTable(): Unit = {
-
     val cartData = Cart.items
-
     cartTable.setItems(cartData)
 
     nameColumn.cellValueFactory = cellData => cellData.value.medication.name
 
     priceColumn.cellValueFactory = cellData =>
       ReadOnlyObjectWrapper(cellData.value.medication.price.value)
-
 
     quantityColumn.cellValueFactory = cellData =>
       ReadOnlyObjectWrapper(cellData.value.quantity.value)
@@ -46,7 +40,6 @@ class CartController:
   }
 
   def updateTotal(): Unit = {
-
     val total = Cart.items.map(item => item.medication.price.value * item.quantity.value).sum
     totalLabel.setText(f"Total: RM $total%.2f")
   }
@@ -70,21 +63,31 @@ class CartController:
 
     val total = Cart.items.map(i => i.medication.price.value * i.quantity.value).sum
 
-    val success = OrderDAO.createOrder(currentUser.username, Cart.items.toList, total)
 
-    if (success) {
+    try {
+      val loader = new FXMLLoader(getClass.getResource("PaymentDialog.fxml"))
 
-      Cart.clear()
+      val page = loader.load[Parent]()
+
+      val dialogStage = new Stage()
+      dialogStage.setTitle("Select Payment Method")
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(MyApp.stage)
+      dialogStage.setScene(new Scene(page))
+
+
+      val controller = loader.getController[PaymentController]()
+      controller.setPaymentDetails(dialogStage, currentUser, total)
+
+      dialogStage.showAndWait()
+
       refreshTable()
       updateTotal()
 
-      if (AlertUtil.showConfirmation("Success", "Order Placed!", "Your order has been saved. View Order History?")) {
-        MyApp.showOrderHistoryScreen()
-      } else {
-        MyApp.showMainScreen()
-      }
-    } else {
-      AlertUtil.showError("Error", "Transaction Failed", "Could not save order. Please try again.")
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        AlertUtil.showError("Error", "Could not load payment", e.getMessage)
     }
   }
 
