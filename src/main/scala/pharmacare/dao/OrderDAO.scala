@@ -37,32 +37,44 @@ object OrderDAO extends Database {
     }
   }
 
+
   def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Int = {
     try {
       var generatedId = -1
 
       DB localTx { implicit session =>
+
+        // check stock before order
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
-        // receive the generated ID from the database
-        generatedId = sql"""
-          insert into app_order (username, order_date, total_amount, status, payment_method)
-          values ($username, $now, $total, 'Completed', $paymentMethod)
-        """.updateAndReturnGeneratedKey.apply().toInt
-
-        // insert order items into the database
-        cartItems.foreach { item =>
+        generatedId =
           sql"""
-            insert into order_item (order_id, med_name, quantity, price)
-            values ($generatedId, ${item.medication.name.value}, ${item.quantity.value}, ${item.medication.price.value})
-          """.update.apply()
+            insert into app_order (username, order_date, total_amount, status, payment_method)
+            values ($username, $now, $total, 'Completed', $paymentMethod)
+          """.updateAndReturnGeneratedKey.apply().toInt
+
+        cartItems.foreach { item =>
+          val medName = item.medication.name.value
+          val buyQty = item.quantity.value
+
+          sql"""
+              insert into order_item (order_id, med_name, quantity, price)
+              values ($generatedId, $medName, $buyQty, ${item.medication.price.value})
+            """.update.apply()
+
+          // decrement stock
+          sql"""
+              update medication
+              set stock = stock - $buyQty
+              where name = $medName
+            """.update.apply()
         }
       }
-      generatedId 
+      generatedId
     } catch {
       case e: Exception =>
         e.printStackTrace()
-        -1 
+        -1
     }
   }
 

@@ -218,12 +218,11 @@ class MainScreenController:
                     s"Only $currentStock unit(s) left. Please choose less."
                   )
                 else
+
                   //Process Purchase
                   (1 to requestQty).foreach { _ => Cart.addItem(med) }
 
-                  //Deduct Stock from Database
                   med.stock.value = currentStock - requestQty
-                  MedicationDAO.save(med)
 
                   println(s"Added $requestQty, Stock left: ${med.stock.value}")
 
@@ -235,7 +234,6 @@ class MainScreenController:
 
                   qtySpinner.valueFactory.value.setValue(1)
 
-                  // Refresh UI (Update stock display / Remove if 0)
                   refreshDisplay()
 
                 e.consume()
