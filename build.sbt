@@ -23,6 +23,7 @@ lazy val root = (project in file("."))
       "com.h2database"  %  "h2"                % "2.2.224",
       "org.apache.derby" % "derby"             % "10.17.1.0",
       "org.apache.derby" % "derbytools"        % "10.17.1.0",
+      "com.github.librepdf" % "openpdf" % "1.3.30",
     )
   )
 

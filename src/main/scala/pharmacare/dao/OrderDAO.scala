@@ -10,8 +10,6 @@ object OrderDAO extends Database {
 
   def initializeTable(): Unit = {
     DB autoCommit { implicit session =>
-
-     
       if (DB.getTable("APP_ORDER").isEmpty) {
         sql"""
           create table app_order (
@@ -20,7 +18,7 @@ object OrderDAO extends Database {
             order_date varchar(64) not null,
             total_amount double not null,
             status varchar(20),
-            payment_method varchar(50) 
+            payment_method varchar(50)
           )
         """.execute.apply()
       }
@@ -39,29 +37,32 @@ object OrderDAO extends Database {
     }
   }
 
-
-  def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Boolean = {
+  def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Int = {
     try {
+      var generatedId = -1
+
       DB localTx { implicit session =>
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
-        val orderId = sql"""
+        // receive the generated ID from the database
+        generatedId = sql"""
           insert into app_order (username, order_date, total_amount, status, payment_method)
           values ($username, $now, $total, 'Completed', $paymentMethod)
         """.updateAndReturnGeneratedKey.apply().toInt
 
+        // insert order items into the database
         cartItems.foreach { item =>
           sql"""
             insert into order_item (order_id, med_name, quantity, price)
-            values ($orderId, ${item.medication.name.value}, ${item.quantity.value}, ${item.medication.price.value})
+            values ($generatedId, ${item.medication.name.value}, ${item.quantity.value}, ${item.medication.price.value})
           """.update.apply()
         }
       }
-      true
+      generatedId 
     } catch {
       case e: Exception =>
         e.printStackTrace()
-        false
+        -1 
     }
   }
 
@@ -74,7 +75,7 @@ object OrderDAO extends Database {
           rs.string("order_date"),
           rs.double("total_amount"),
           rs.string("status"),
-          rs.string("payment_method") 
+          rs.string("payment_method")
         )).list.apply()
 
       orders.map { order =>
