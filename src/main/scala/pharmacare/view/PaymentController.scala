@@ -8,6 +8,7 @@ import pharmacare.model.{Cart, User}
 import pharmacare.dao.OrderDAO
 import pharmacare.util.{AlertUtil, FormatUtil, ReceiptGenerator}
 import pharmacare.MyApp
+import scalafx.Includes.*
 import java.awt.Desktop
 import java.io.File
 
@@ -32,24 +33,21 @@ class PaymentController:
 
   // core logic
   def processPayment(method: String): Unit = {
-    //  save order to database
-    val orderId = OrderDAO.createOrder(currentUser.username, Cart.items.toList, totalAmount, method)
+
+    val orderId = OrderDAO.createOrder(currentUser.username.value, Cart.items.toList, totalAmount, method)
 
     if (orderId != -1) {
-
 
       val fileChooser = new FileChooser()
       fileChooser.setTitle("Save Receipt")
       fileChooser.setInitialFileName(s"Receipt_$orderId.pdf")
       fileChooser.getExtensionFilters.add(new ExtensionFilter("PDF Files", "*.pdf"))
 
-
       val selectedFile = fileChooser.showSaveDialog(dialogStage)
 
       if (selectedFile != null) {
 
         ReceiptGenerator.saveTo(selectedFile, orderId, currentUser, Cart.items.toList, totalAmount, method)
-
 
         if (AlertUtil.showConfirmation("Success", "Receipt Saved", s"File saved to:\n${selectedFile.getAbsolutePath}\n\nOpen it now?")) {
           try {
@@ -59,10 +57,8 @@ class PaymentController:
           }
         }
       } else {
-
         AlertUtil.showInformation("Payment Successful", "Order Placed", "You can view this order in your History.")
       }
-
 
       dialogStage.close()
       Cart.clear()

@@ -30,7 +30,8 @@ class OrderHistoryController:
     val user = MyApp.currentUser.getOrElse:
       return
 
-    val history = OrderDAO.getHistory(user.username)
+
+    val history = OrderDAO.getHistory(user.username.value)
 
     if history.isEmpty then
       val emptyLabel = new ScalaLabel("No orders found.")
@@ -72,7 +73,7 @@ class OrderHistoryController:
           styleClass.add("separator-line")
         ,
 
-        // === 2. Items List (The error was here) ===
+        // === 2. Items List ===
         new ScalaVBox:
           spacing = 8
           children = items.map { item =>
@@ -86,7 +87,6 @@ class OrderHistoryController:
                 new ScalaLabel(s"x${item.quantity}"):
                   styleClass.add("item-text")
                 ,
-                // This part was cut off in your code
                 new ScalaHBox:
                   hgrow = Priority.Always
                   alignment = Pos.CenterRight
@@ -121,6 +121,7 @@ class OrderHistoryController:
     val selectedFile = fileChooser.showSaveDialog(MyApp.stage)
 
     if selectedFile != null then
+
       ReceiptGenerator.saveHistoryTo(selectedFile, order, items, user)
 
       val confirmed = AlertUtil.showConfirmation("Success", "Receipt Downloaded", s"Open ${selectedFile.getName} now?")

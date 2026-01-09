@@ -17,7 +17,7 @@ object ReceiptGenerator:
     generatePdf(
       targetFile,
       orderId,
-      user.username,
+      user.username.value, 
       total,
       paymentMethod,
       nowStr,
@@ -30,7 +30,7 @@ object ReceiptGenerator:
     generatePdf(
       targetFile,
       order.id,
-      user.username,
+      user.username.value, 
       order.totalAmount,
       order.paymentMethod,
       order.orderDate,

@@ -29,19 +29,7 @@ object Database extends Database {
       UserDAO.initializeTable()
       CartItemDAO.initializeTable()
       OrderDAO.initializeTable()
-
-
-      if (UserDAO.find("admin").isEmpty) {
-       
-        UserDAO.save(User("admin", "admin123", "ADMIN", "HQ Tower", "Kuala Lumpur", 30, "Male"))
-        println("Admin account created.")
-      }
-
-
-      if (UserDAO.find("user").isEmpty) {
-        UserDAO.save(User("user", "user123", "USER", "No.123 Jalan ABC", "Selangor", 25, "Female"))
-        println("User account created.")
-      }
+      
 
       DatabaseSeeder.seed()
       

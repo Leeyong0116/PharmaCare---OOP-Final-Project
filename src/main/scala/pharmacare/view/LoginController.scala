@@ -6,13 +6,12 @@ import javafx.scene.text.Text
 import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
-import pharmacare.model.User
+import pharmacare.model.{User, Admin, Customer}
 import pharmacare.util.{AlertUtil, ValidationUtil}
 import java.util.prefs.Preferences
 import scala.util.Random
 
 class LoginController:
-
 
   @FXML var signInButton: Button = _
   @FXML var signUpButton: Button = _
@@ -25,7 +24,6 @@ class LoginController:
 
   @FXML var rememberMeCheckBox: CheckBox = _
 
-
   var isLoginMode: Boolean = true
 
   // === Preferences (Remember Me) ===
@@ -34,10 +32,8 @@ class LoginController:
   val PREF_PASS = "password"
   val PREF_REMEMBER = "remember_me"
 
-
   @FXML
   def initialize(): Unit = {
-
     if (signInButton != null && signUpButton != null) {
       signInButton.getStyleClass.remove("tab-active")
       signUpButton.getStyleClass.remove("tab-active")
@@ -47,7 +43,6 @@ class LoginController:
       if (titleText != null) titleText.setText("Welcome Back!")
       if (submitButton != null) submitButton.setText("Login")
     }
-
 
     if (rememberMeCheckBox != null) {
       val isRemembered = prefs.getBoolean(PREF_REMEMBER, false)
@@ -64,28 +59,20 @@ class LoginController:
 
   @FXML
   def switchToSignIn(event: ActionEvent): Unit =
-    println("Switched to Sign In Mode")
     isLoginMode = true
-
     if (signInButton != null) signInButton.getStyleClass.add("tab-active")
     if (signUpButton != null) signUpButton.getStyleClass.remove("tab-active")
-
     if (titleText != null) titleText.setText("Welcome Back!")
     if (submitButton != null) submitButton.setText("Login")
-
     if (errorLabel != null) errorLabel.setVisible(false)
 
   @FXML
   def switchToSignUp(event: ActionEvent): Unit =
-    println("Switched to Sign Up Mode")
     isLoginMode = false
-
     if (signUpButton != null) signUpButton.getStyleClass.add("tab-active")
     if (signInButton != null) signInButton.getStyleClass.remove("tab-active")
-
     if (titleText != null) titleText.setText("Create Account")
     if (submitButton != null) submitButton.setText("Register")
-
     if (errorLabel != null) errorLabel.setVisible(false)
 
   @FXML
@@ -103,16 +90,16 @@ class LoginController:
     else
       handleRegister(username, password)
 
-  def handleLogin(user: String, pass: String): Unit =
-    val userOpt = UserDAO.find(user)
+  def handleLogin(userStr: String, passStr: String): Unit =
+    val userOpt = UserDAO.find(userStr)
     userOpt match
-      case Some(u) if u.password == pass =>
-        println(s"Login success: ${u.username}")
+      
+      case Some(u) if u.password.value == passStr =>
+        println(s"Login success: ${u.username.value}")
 
-        // Handle Remember Me
         if (rememberMeCheckBox.isSelected) {
-          prefs.put(PREF_USER, user)
-          prefs.put(PREF_PASS, pass)
+          prefs.put(PREF_USER, userStr)
+          prefs.put(PREF_PASS, passStr)
           prefs.putBoolean(PREF_REMEMBER, true)
         } else {
           prefs.remove(PREF_USER)
@@ -126,37 +113,37 @@ class LoginController:
       case _ =>
         showError("Invalid email or password.")
 
-
-  def handleRegister(user: String, pass: String): Unit =
-
-    if (!ValidationUtil.isValidEmail(user)) {
+  def handleRegister(userStr: String, passStr: String): Unit =
+    if (!ValidationUtil.isValidEmail(userStr)) {
       showError("Invalid Email format (e.g., test@email.com)")
       return
     }
 
-    if (!ValidationUtil.isValidPassword(pass)) {
+    if (!ValidationUtil.isValidPassword(passStr)) {
       showError("Password must be 8+ chars, with Upper, Lower, Digit & Symbol.")
       return
     }
 
-    if (UserDAO.find(user).isDefined) {
+    if (UserDAO.find(userStr).isDefined) {
       showError("User already exists. Please login.")
     } else {
-      val role = if (user.toLowerCase.contains("admin")) "ADMIN" else "USER"
-      val newUser = new User(user, pass, role)
-      UserDAO.save(newUser)
+   
+      val newUser: User = if (userStr.toLowerCase.contains("admin")) {
+        new Admin(userStr, passStr)
+      } else {
+        
+        new Customer(userStr, passStr, "", "Selangor", 0, "N/A")
+      }
 
-      println(s"Register success: $user")
+      UserDAO.save(newUser)
+      println(s"Register success: $userStr")
       MyApp.currentUser = Some(newUser)
       MyApp.showMainScreen()
     }
 
-
   @FXML
   def handleForgotPassword(event: ActionEvent): Unit = {
-
     val emailOpt = AlertUtil.showInput("Forgot Password", "Reset Password Request", "Please enter your registered email:")
-
     if (emailOpt.isEmpty || emailOpt.get.trim.isEmpty) return
     val email = emailOpt.get
 
@@ -166,16 +153,9 @@ class LoginController:
     }
 
     val verificationCode = (100000 + Random.nextInt(900000)).toString
-    println("==========================================")
     println(s" [SIMULATION] Verification Code for $email: $verificationCode")
-    println("==========================================")
 
-    val codeOpt = AlertUtil.showInput(
-      "Verification",
-      "Code Sent",
-      "Please enter the 6-digit code shown in console:"
-    )
-
+    val codeOpt = AlertUtil.showInput("Verification", "Code Sent", "Please enter the 6-digit code shown in console:")
     if (codeOpt.isEmpty || codeOpt.get != verificationCode) {
       AlertUtil.showError("Error", "Verification Failed", "Invalid verification code!")
       return

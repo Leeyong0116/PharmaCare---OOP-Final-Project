@@ -1,7 +1,7 @@
 package pharmacare.util
 
-import pharmacare.model.Medication
-import pharmacare.dao.MedicationDAO
+import pharmacare.model.{Medication, Admin, Customer}
+import pharmacare.dao.{MedicationDAO, UserDAO}
 import scala.util.Random
 
 object DatabaseSeeder {
@@ -18,15 +18,33 @@ object DatabaseSeeder {
   private val defaultImage = "images/default_product.png"
 
   def seed(count: Int = 50): Unit = {
+    seedUsers()
+    seedMedications(count)
+  }
 
+  
+  private def seedUsers(): Unit = {
+ 
+    if (UserDAO.find("admin").isEmpty) {
+      UserDAO.save(new Admin("admin", "admin123"))
+      println("INFO: Admin account seeded.")
+    }
+
+    if (UserDAO.find("user").isEmpty) {
+      // 参数: Username, Password, Address, State, Age, Gender
+      UserDAO.save(new Customer("user", "user123", "No.123 Jalan ABC", "Selangor", 25, "Female"))
+      println("INFO: Customer account seeded.")
+    }
+  }
+
+  private def seedMedications(count: Int): Unit = {
     if (MedicationDAO.getAll().nonEmpty) {
-      println("WARN: Database already contains data. Seeding skipped.")
+      println("WARN: Medication data already exists. Skipping seed.")
       return
     }
 
-    println(s"INFO: Seeding database with Smart Data + Random Data (Total: $count)...")
-
-
+    println(s"INFO: Seeding medications (Smart + Random, Total: $count)...")
+    
     val smartData = Seq(
       new Medication("Panadol Actifast", "GSK", "Tablet", "Painkiller", "Headache, Fever, Toothache, Muscle Pain", "Absorbed twice as fast. Effective for headache and fever relief.", 15.50, 50, "panadol.png"),
       new Medication("Vitamin C 500mg", "Blackmores", "Tablet", "Supplement", "Weak Immunity, Cold, Flu Prevention", "Supports immune system health. Reduces cold duration.", 35.00, 100, "default.png"),
@@ -48,17 +66,17 @@ object DatabaseSeeder {
         val category = categories(random.nextInt(categories.length))
         val form = forms(random.nextInt(forms.length))
 
-
+    
         val numSymptoms = random.nextInt(3) + 1
         val selectedSymptoms = random.shuffle(symptomPool).take(numSymptoms).mkString(", ")
 
         val fullName = s"$brand $product - $variant"
         val description = s"High quality $category product from $brand. Formulated as $form. Suitable for treating $selectedSymptoms."
 
+      
         val price = 10.0 + (random.nextInt(140) + random.nextDouble())
         val finalPrice = BigDecimal(price).setScale(2, BigDecimal.RoundingMode.HALF_UP).toDouble
         val stock = random.nextInt(100) + 1
-
 
         val med = new Medication(fullName, brand, form, category, selectedSymptoms, description, finalPrice, stock, defaultImage)
         MedicationDAO.save(med)
