@@ -26,7 +26,7 @@ class MainScreenController:
   @FXML var pageLabel: Label = _
 
   var currentPage: Int = 0
-  val itemsPerPage: Int = 25
+  val itemsPerPage: Int = 20
 
   @FXML
   def initialize(): Unit =
@@ -111,7 +111,7 @@ class MainScreenController:
         new HBox {
           spacing = 10; alignment = Pos.Center
           children = List(
-            new ScalaButton("Add") {
+            new ScalaButton("Add to Cart") {
               styleClass.add("btn-add-cart")
               onMouseClicked = e => e.consume()
               onAction = e => {

@@ -10,7 +10,7 @@ object MedicationDAO extends Database:
   def initializeTable(): Unit = {
     DB autoCommit { implicit session =>
       try {
-        // 尝试直接创建表
+        
         sql"""
           create table medication (
             id int generated always as identity primary key,
@@ -27,9 +27,9 @@ object MedicationDAO extends Database:
         """.execute.apply()
         println("Table MEDICATION created successfully.")
       } catch {
-        // 捕获 "Table already exists" 异常 (Derby SQLState: X0Y32)
+        
         case e: SQLException if e.getSQLState == "X0Y32" =>
-        // 表已存在，忽略错误，什么都不做
+     
         case e: Exception =>
           e.printStackTrace()
       }
