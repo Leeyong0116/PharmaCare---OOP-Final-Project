@@ -7,7 +7,7 @@ import javafx.event.ActionEvent
 import pharmacare.MyApp
 import pharmacare.dao.UserDAO
 import pharmacare.model.User
-import pharmacare.util.{AlertUtil, ValidationUtil} // ✅ 确保引入 ValidationUtil
+import pharmacare.util.{AlertUtil, ValidationUtil}
 import java.util.prefs.Preferences
 import scala.util.Random
 
