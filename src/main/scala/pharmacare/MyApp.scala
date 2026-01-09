@@ -11,7 +11,7 @@ import scalafx.scene.image.Image
 import pharmacare.model.{Medication, User}
 import pharmacare.dao.{MedicationDAO, UserDAO}
 import pharmacare.util.{AlertUtil, Database}
-import pharmacare.view.{LoginController, MainScreenController, MedicationEditDialogController}
+import pharmacare.view.{LoginController, MainScreenController, MedicationEditDialogController, ProductDetailController}
 
 import java.io.IOException
 
@@ -34,15 +34,7 @@ object MyApp extends JFXApp3:
     // 1. Initialize Database and Tables
     Database.setupDB()
 
-    // 2. Seed test data if the database is empty
-    if (MedicationDAO.getAll().isEmpty) {
-      println("Database is empty. Seeding test data...")
-      MedicationDAO.save(Medication("Panadol Actifast", "Painkiller", "Fast relief for headaches", 15.50, 50, "default.png"))
-      MedicationDAO.save(Medication("Vitamin C", "Supplement", "Immune system booster", 35.00, 100, "default.png"))
-      MedicationDAO.save(Medication("Cough Syrup", "Liquid", "For dry coughs", 12.00, 20, "panadol.png"))
-      MedicationDAO.save(Medication("Face Mask", "Equipment", "3-ply surgical mask", 0.50, 200, "default.png"))
-      println("Test data inserted!")
-    }
+    pharmacare.util.DatabaseSeeder.seed()
 
     // 3. Load the Root Layout (The container for all pages)
     val rootResource = getClass.getResource("view/RootLayout.fxml")
@@ -172,6 +164,22 @@ object MyApp extends JFXApp3:
       val resource = getClass.getResource("view/OrderHistoryScreen.fxml")
       val loader = new FXMLLoader(resource)
       val page = loader.load[javafx.scene.Parent]()
+      rootPane.foreach(_.center = page)
+    } catch {
+      case e: Exception => e.printStackTrace()
+    }
+  }
+
+  def showProductDetail(med: Medication): Unit = {
+    try {
+      val resource = getClass.getResource("view/ProductDetail.fxml")
+      val loader = new FXMLLoader(resource)
+      val page = loader.load[javafx.scene.Parent]()
+
+      // 把数据传给 Controller
+      val controller = loader.getController[ProductDetailController]()
+      controller.setProduct(med)
+
       rootPane.foreach(_.center = page)
     } catch {
       case e: Exception => e.printStackTrace()

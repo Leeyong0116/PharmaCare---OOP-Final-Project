@@ -9,43 +9,66 @@ import java.time.format.DateTimeFormatter
 
 object ReceiptGenerator:
 
-  // Cart receipt
+  private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
   def saveTo(targetFile: File, orderId: Int, user: User, items: Seq[CartItem], total: Double, paymentMethod: String): Unit =
-    generatePdf(targetFile, orderId, user.username, total, paymentMethod, items.map(i =>
-      (i.medication.name.value, i.quantity.value, i.total)
-    ))
+    val nowStr = LocalDateTime.now().format(formatter)
 
-  // History receipt
+    generatePdf(
+      targetFile,
+      orderId,
+      user.username,
+      total,
+      paymentMethod,
+      nowStr,
+      false,
+      items.map(i => (i.medication.name.value, i.quantity.value, i.total))
+    )
+
+
   def saveHistoryTo(targetFile: File, order: Order, items: Seq[OrderItem], user: User): Unit =
-    generatePdf(targetFile, order.id, user.username, order.totalAmount, order.paymentMethod, items.map(i =>
-      (i.medName, i.quantity, i.price * i.quantity)
-    ))
+    generatePdf(
+      targetFile,
+      order.id,
+      user.username,
+      order.totalAmount,
+      order.paymentMethod,
+      order.orderDate,
+      true,
+      items.map(i => (i.medName, i.quantity, i.price * i.quantity))
+    )
 
-  // Core logic
-  private def generatePdf(targetFile: File, orderId: Int, username: String, total: Double, paymentMethod: String,
+
+  private def generatePdf(targetFile: File,
+                          orderId: Int,
+                          username: String,
+                          total: Double,
+                          paymentMethod: String,
+                          orderDate: String,
+                          isReprint: Boolean,
                           rows: Seq[(String, Int, Double)]): Unit =
+
     val document = new Document()
 
     try
       PdfWriter.getInstance(document, new FileOutputStream(targetFile))
       document.open()
 
-      // Title
+
       val titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22)
       val title = new Paragraph("PharmaCare Receipt", titleFont)
       title.setAlignment(Element.ALIGN_CENTER)
       document.add(title)
       document.add(new Paragraph("\n"))
 
-      // Product info
-      val time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+
       document.add(new Paragraph(s"Order ID:       #$orderId"))
-      document.add(new Paragraph(s"Date:           $time"))
+      document.add(new Paragraph(s"Order Date:     $orderDate"))
       document.add(new Paragraph(s"Customer:       $username"))
       document.add(new Paragraph(s"Payment Method: $paymentMethod"))
       document.add(new Paragraph("\n"))
 
-      // Table
+
       val table = new PdfPTable(3)
       table.setWidthPercentage(100)
       table.setWidths(Array(4f, 1f, 2f))
@@ -68,9 +91,16 @@ object ReceiptGenerator:
       totalPara.setAlignment(Element.ALIGN_RIGHT)
       document.add(totalPara)
 
-      // Footer
+      // footer
       document.add(new Paragraph("\n\n\n"))
-      val footer = new Paragraph("Thank you for shopping with PharmaCare!\n(Reprinted Copy)", FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10))
+
+      // show "Reprinted Copy" if it's a reprinted receipt
+      val footerText = if isReprint then
+        "Thank you for shopping with PharmaCare!\n(Reprinted Copy)"
+      else
+        "Thank you for shopping with PharmaCare!"
+
+      val footer = new Paragraph(footerText, FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10))
       footer.setAlignment(Element.ALIGN_CENTER)
       document.add(footer)
 

@@ -1,14 +1,16 @@
 package pharmacare.model
 
-import scalafx.beans.property.{StringProperty, DoubleProperty, IntegerProperty, ObjectProperty}
+import scalafx.beans.property.{StringProperty, DoubleProperty, IntegerProperty}
 import scalikejdbc.*
 import pharmacare.util.Database
 
-
-class Medication(nameS: String, categoryS: String, descriptionS: String, priceD: Double, stockI: Int, imagePathS: String):
+class Medication(nameS: String, brandS: String, formS: String, categoryS: String, symptomsS: String, descriptionS: String, priceD: Double, stockI: Int, imagePathS: String):
 
   var name = StringProperty(nameS)
+  var brand = StringProperty(brandS)
+  var form = StringProperty(formS)
   var category = StringProperty(categoryS)
+  var symptoms = StringProperty(symptomsS)
   var description = StringProperty(descriptionS)
   var price = DoubleProperty(priceD)
   var stock = IntegerProperty(stockI)
@@ -18,29 +20,15 @@ class Medication(nameS: String, categoryS: String, descriptionS: String, priceD:
 
 end Medication
 
-
-
 object Medication extends Database:
-
-  def initializeTable(): Unit =
-    DB autoCommit { implicit session =>
-      sql"""
-        create table if not exists medication (
-          id int generated always as identity primary key,
-          name varchar(100) not null,
-          category varchar(100),
-          description varchar(500),
-          price double,
-          stock int,
-          image_path varchar(200)
-        )
-      """.execute.apply()
-    }
 
   def fromResultSet(rs: WrappedResultSet): Medication =
     new Medication(
       rs.string("name"),
+      rs.string("brand"),
+      rs.string("form"),
       rs.string("category"),
+      rs.string("symptoms"),
       rs.string("description"),
       rs.double("price"),
       rs.int("stock"),

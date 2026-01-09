@@ -34,7 +34,7 @@ class LoginController:
   val PREF_PASS = "password"
   val PREF_REMEMBER = "remember_me"
 
-  // === 初始化 ===
+
   @FXML
   def initialize(): Unit = {
 
