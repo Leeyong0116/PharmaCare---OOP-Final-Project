@@ -7,14 +7,18 @@ import javafx.stage.FileChooser.ExtensionFilter
 import pharmacare.MyApp
 import pharmacare.dao.OrderDAO
 import pharmacare.model.{Order, OrderItem}
-import pharmacare.util.{FormatUtil, AlertUtil, ReceiptGenerator}
-import scalafx.scene.layout.{VBox as ScalaVBox, HBox as ScalaHBox, Priority}
-import scalafx.scene.control.{Label as ScalaLabel, Button as ScalaButton}
-import scalafx.geometry.{Pos, Insets}
+import pharmacare.util.{AlertUtil, ReceiptGenerator}
+import pharmacare.view.components.OrderCard 
+import scalafx.scene.layout.{VBox as ScalaVBox}
+import scalafx.scene.control.{Label as ScalaLabel}
 import scalafx.Includes.*
 import java.awt.Desktop
 import java.io.File
 
+/**
+ * Controller class for the Order History Screen.
+ * Responsible for fetching past orders and using OrderCard components to display them.
+ */
 class OrderHistoryController:
 
   @FXML var historyContainer: VBox = _
@@ -30,7 +34,6 @@ class OrderHistoryController:
     val user = MyApp.currentUser.getOrElse:
       return
 
-
     val history = OrderDAO.getHistory(user.username.value)
 
     if history.isEmpty then
@@ -38,77 +41,19 @@ class OrderHistoryController:
       emptyLabel.styleClass.add("empty-history-label")
       sContainer.children.add(emptyLabel)
     else
+      // Iterate through history and create OrderCard components
       for (order, items) <- history do
-        sContainer.children.add(createOrderCard(order, items))
+        // [MODIFIED] Use the new OrderCard class
+        // We pass 'handleDownloadReceipt' as a callback function
+        val card = new OrderCard(order, items, handleDownloadReceipt)
+        sContainer.children.add(card)
 
-  def createOrderCard(order: Order, items: List[OrderItem]): ScalaVBox =
-    new ScalaVBox:
-      styleClass.add("order-card")
-      spacing = 10
+  // [REMOVED] createOrderCard method is gone! The code is much cleaner.
 
-      children = List(
-        // === 1. Header ===
-        new ScalaHBox:
-          alignment = Pos.CenterLeft
-          spacing = 15
-          children = List(
-            new ScalaLabel(s"Date: ${order.orderDate}"):
-              styleClass.add("order-date")
-            ,
-            new ScalaLabel(order.status):
-              styleClass.add("order-status")
-            ,
-            new ScalaLabel(s"(${order.paymentMethod})"):
-              style = "-fx-text-fill: #888; -fx-font-size: 12px; -fx-padding: 2 0 0 5;"
-            ,
-            new ScalaHBox:
-              hgrow = Priority.Always
-              alignment = Pos.CenterRight
-              children = new ScalaLabel(s"Total: ${FormatUtil.formatPrice(order.totalAmount)}"):
-                styleClass.add("order-total")
-          )
-        ,
-
-        new ScalaLabel("------------------------------------------------------"):
-          styleClass.add("separator-line")
-        ,
-
-        // === 2. Items List ===
-        new ScalaVBox:
-          spacing = 8
-          children = items.map { item =>
-            new ScalaHBox:
-              spacing = 10
-              children = List(
-                new ScalaLabel(s"• ${item.medName}"):
-                  prefWidth = 250
-                  styleClass.add("item-text")
-                ,
-                new ScalaLabel(s"x${item.quantity}"):
-                  styleClass.add("item-text")
-                ,
-                new ScalaHBox:
-                  hgrow = Priority.Always
-                  alignment = Pos.CenterRight
-                  children = new ScalaLabel(FormatUtil.formatPrice(item.price)):
-                    styleClass.add("item-price")
-              )
-          }
-        ,
-
-        new ScalaLabel("------------------------------------------------------"):
-          styleClass.add("separator-line")
-        ,
-
-        // === 3. Footer / Download Button ===
-        new ScalaHBox:
-          alignment = Pos.CenterRight
-          children = new ScalaButton("Download Receipt"):
-            styleClass.add("white-button")
-            style = "-fx-font-size: 12px; -fx-padding: 5 15;"
-            onAction = _ => handleDownloadReceipt(order, items)
-      )
-
+  /**
+   * Handles the file chooser and PDF generation logic.
+   * This is passed to the OrderCard as a callback.
+   */
   def handleDownloadReceipt(order: Order, items: List[OrderItem]): Unit =
     val user = MyApp.currentUser.getOrElse:
       return
@@ -121,7 +66,6 @@ class OrderHistoryController:
     val selectedFile = fileChooser.showSaveDialog(MyApp.stage)
 
     if selectedFile != null then
-
       ReceiptGenerator.saveHistoryTo(selectedFile, order, items, user)
 
       val confirmed = AlertUtil.showConfirmation("Success", "Receipt Downloaded", s"Open ${selectedFile.getName} now?")

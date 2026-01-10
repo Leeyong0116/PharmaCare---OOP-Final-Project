@@ -12,32 +12,55 @@ import scalafx.Includes.*
 import java.awt.Desktop
 import java.io.File
 
+/**
+ * Controller class for the Payment Selection Dialog.
+ * Handles the final step of the checkout process, including payment method selection,
+ * order creation in the database, and receipt generation.
+ */
 class PaymentController:
 
+  // UI Component linked via FXML
   @FXML var amountLabel: Label = _
 
+  // State variables passed from the CartController
   var dialogStage: Stage = _
   var currentUser: User = _
   var totalAmount: Double = 0.0
 
-  def setPaymentDetails(stage: Stage, user: User, total: Double): Unit = {
+  /**
+   * Initializes the controller with necessary transaction details.
+   * This method acts as a dependency injector, receiving data from the parent controller.
+   *
+   * @param stage The modal stage of this dialog.
+   * @param user The currently logged-in user making the purchase.
+   * @param total The calculated total amount to be paid.
+   */
+  def setPaymentDetails(stage: Stage, user: User, total: Double): Unit =
     this.dialogStage = stage
     this.currentUser = user
     this.totalAmount = total
     amountLabel.setText(s"Total: ${FormatUtil.formatPrice(total)}")
-  }
+
+  // === Event Handlers for Payment Methods ===
 
   @FXML def handleCard(): Unit = processPayment("Credit/Debit Card")
   @FXML def handleTnG(): Unit = processPayment("Touch 'n Go")
   @FXML def handleCOD(): Unit = processPayment("Cash on Delivery")
 
-  // core logic
-  def processPayment(method: String): Unit = {
-
+  /**
+   * Orchestrates the core payment processing logic.
+   * 1. Creates a new order record in the database.
+   * 2. Prompts the user to save a PDF receipt.
+   * 3. Clears the cart and navigates to the Order History screen upon success.
+   *
+   * @param method The selected payment method string.
+   */
+  def processPayment(method: String): Unit =
+    // Attempt to persist the order in the database
     val orderId = OrderDAO.createOrder(currentUser.username.value, Cart.items.toList, totalAmount, method)
 
-    if (orderId != -1) {
-
+    if orderId != -1 then
+      // Configure FileChooser for receipt saving
       val fileChooser = new FileChooser()
       fileChooser.setTitle("Save Receipt")
       fileChooser.setInitialFileName(s"Receipt_$orderId.pdf")
@@ -45,33 +68,33 @@ class PaymentController:
 
       val selectedFile = fileChooser.showSaveDialog(dialogStage)
 
-      if (selectedFile != null) {
-
+      if selectedFile != null then
+        // Generate PDF Receipt
         ReceiptGenerator.saveTo(selectedFile, orderId, currentUser, Cart.items.toList, totalAmount, method)
 
-        if (AlertUtil.showConfirmation("Success", "Receipt Saved", s"File saved to:\n${selectedFile.getAbsolutePath}\n\nOpen it now?")) {
-          try {
-            if (Desktop.isDesktopSupported) Desktop.getDesktop.open(selectedFile)
-          } catch {
+        // Confirm success and offer to open the file
+        if AlertUtil.showConfirmation("Success", "Receipt Saved", s"File saved to:\n${selectedFile.getAbsolutePath}\n\nOpen it now?") then
+          try
+            if Desktop.isDesktopSupported then Desktop.getDesktop.open(selectedFile)
+          catch
             case e: Exception => e.printStackTrace()
-          }
-        }
-      } else {
+      else
+        // User cancelled saving, but order is still valid
         AlertUtil.showInformation("Payment Successful", "Order Placed", "You can view this order in your History.")
-      }
 
+      // Finalize transaction: Close dialog, clear cart, and redirect user
       dialogStage.close()
       Cart.clear()
       MyApp.showOrderHistoryScreen()
 
-    } else {
+    else
       AlertUtil.showError("Error", "Payment Failed", "Database error occurred.")
-    }
-  }
 
+  /**
+   * Closes the dialog without processing the payment.
+   */
   @FXML
-  def handleCancel(): Unit = {
+  def handleCancel(): Unit =
     dialogStage.close()
-  }
 
 end PaymentController
