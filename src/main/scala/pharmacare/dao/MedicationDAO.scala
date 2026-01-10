@@ -5,11 +5,25 @@ import pharmacare.util.Database
 import scalikejdbc.*
 import java.sql.SQLException
 
+/**
+ * Data Access Object (DAO) for the Medication entity.
+ * Implements the **DAO Pattern** to separate the business logic from the persistence layer.
+ * This object is responsible for all CRUD (Create, Read, Update, Delete) operations
+ * related to the pharmaceutical inventory table.
+ */
 object MedicationDAO extends Database with BaseDAO[Medication]:
 
-  def initializeTable(): Unit = {
+  /**
+   * Initializes the database schema for the medication inventory.
+   * Executes a DDL (Data Definition Language) query to create the 'medication' table.
+   *
+   * It implements specific exception handling for Apache Derby (SQLState X0Y32)
+   * to gracefully handle cases where the table already exists, ensuring the method
+   * is idempotent.
+   */
+  def initializeTable(): Unit =
     DB autoCommit { implicit session =>
-      try {
+      try
         sql"""
           create table medication (
             id int generated always as identity primary key,
@@ -25,15 +39,19 @@ object MedicationDAO extends Database with BaseDAO[Medication]:
           )
         """.execute.apply()
         println("Table MEDICATION created successfully.")
-      } catch {
+      catch
         case e: SQLException if e.getSQLState == "X0Y32" =>
-        // Table already exists, ignore
+        // Exception suppression: Table already exists, safe to ignore.
         case e: Exception =>
           e.printStackTrace()
-      }
     }
-  }
 
+  /**
+   * Retrieves the complete inventory of medications from the database.
+   * Maps the SQL `ResultSet` rows to domain `Medication` objects using the factory method.
+   *
+   * @return A list of all medication entities currently persisted.
+   */
   override def getAll(): List[Medication] =
     DB readOnly { implicit session =>
       sql"select * from medication"
@@ -41,7 +59,12 @@ object MedicationDAO extends Database with BaseDAO[Medication]:
         .list.apply()
     }
 
-
+  /**
+   * Persists a new medication entity into the database.
+   * Extracts values from the entity's reactive properties to populate the SQL INSERT statement.
+   *
+   * @param med The medication object to be saved.
+   */
   override def save(med: Medication): Unit =
     DB autoCommit { implicit session =>
       sql"""
@@ -60,6 +83,13 @@ object MedicationDAO extends Database with BaseDAO[Medication]:
       """.update.apply()
     }
 
+  /**
+   * Updates the attributes of an existing medication record.
+   * Uses the medication's name as the unique identifier (Primary Key logical equivalent)
+   * to locate the record for modification.
+   *
+   * @param med The medication object containing updated values.
+   */
   def update(med: Medication): Unit =
     DB autoCommit { implicit session =>
       sql"""
@@ -76,6 +106,11 @@ object MedicationDAO extends Database with BaseDAO[Medication]:
       """.update.apply()
     }
 
+  /**
+   * Removes a medication record from the persistent storage.
+   *
+   * @param name The unique name of the medication to delete.
+   */
   override def delete(name: String): Unit =
     DB autoCommit { implicit session =>
       sql"delete from medication where name = $name".update.apply()

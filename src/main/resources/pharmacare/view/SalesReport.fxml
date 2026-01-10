@@ -32,7 +32,7 @@
             <Region HBox.hgrow="ALWAYS" />
 
             <HBox alignment="CENTER" spacing="10">
-                <Label text="Select Year:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                <Label text="Select Year:" style="-fx-text-fill: #7f8c8d; -fx-font-weight: bold;"/>
                 <ComboBox fx:id="yearComboBox" prefWidth="100.0" style="-fx-background-color: white; -fx-font-weight: bold;"/>
             </HBox>
         </HBox>
