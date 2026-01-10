@@ -176,13 +176,27 @@ object MyApp extends JFXApp3:
       val loader = new FXMLLoader(resource)
       val page = loader.load[javafx.scene.Parent]()
 
-      // 把数据传给 Controller
       val controller = loader.getController[ProductDetailController]()
       controller.setProduct(med)
 
       rootPane.foreach(_.center = page)
     } catch {
       case e: Exception => e.printStackTrace()
+    }
+  }
+
+  def showSalesReport(): Unit = {
+    try {
+      val resource = getClass.getResource("view/SalesReport.fxml")
+      val loader = new FXMLLoader(resource)
+      val reportPage = loader.load[javafx.scene.Parent]()
+
+      rootPane.foreach(_.center = reportPage)
+
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        AlertUtil.showError("Error", "Could not load Sales Report", e.getMessage)
     }
   }
 end MyApp

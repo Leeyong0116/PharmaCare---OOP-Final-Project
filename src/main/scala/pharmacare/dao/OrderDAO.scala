@@ -6,11 +6,11 @@ import scalikejdbc.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-object OrderDAO extends Database {
+object OrderDAO extends Database:
 
-  def initializeTable(): Unit = {
+  def initializeTable(): Unit =
     DB autoCommit { implicit session =>
-      if (DB.getTable("APP_ORDER").isEmpty) {
+      if DB.getTable("APP_ORDER").isEmpty then
         sql"""
           create table app_order (
             id int not null generated always as identity primary key,
@@ -21,9 +21,8 @@ object OrderDAO extends Database {
             payment_method varchar(50)
           )
         """.execute.apply()
-      }
 
-      if (DB.getTable("ORDER_ITEM").isEmpty) {
+      if DB.getTable("ORDER_ITEM").isEmpty then
         sql"""
           create table order_item (
             id int not null generated always as identity primary key,
@@ -33,17 +32,40 @@ object OrderDAO extends Database {
             price double not null
           )
         """.execute.apply()
-      }
     }
-  }
 
 
-  def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Int = {
-    try {
+  def getAllOrders(): List[Order] =
+    DB readOnly { implicit session =>
+      sql"select * from app_order order by id desc"
+        .map(rs => Order(
+          rs.int("id"),
+          rs.string("username"),
+          rs.string("order_date"),
+          rs.double("total_amount"),
+          rs.string("status"),
+          rs.string("payment_method")
+        )).list.apply()
+    }
+
+
+  def getAllOrderItems(): List[OrderItem] =
+    DB readOnly { implicit session =>
+      sql"select * from order_item"
+        .map(rs => OrderItem(
+          rs.int("id"),
+          rs.int("order_id"),
+          rs.string("med_name"),
+          rs.int("quantity"),
+          rs.double("price")
+        )).list.apply()
+    }
+
+  def createOrder(username: String, cartItems: Seq[CartItem], total: Double, paymentMethod: String): Int =
+    try
       var generatedId = -1
 
       DB localTx { implicit session =>
-
         // check stock before order
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
@@ -71,14 +93,12 @@ object OrderDAO extends Database {
         }
       }
       generatedId
-    } catch {
+    catch
       case e: Exception =>
         e.printStackTrace()
         -1
-    }
-  }
 
-  def getHistory(username: String): List[(Order, List[OrderItem])] = {
+  def getHistory(username: String): List[(Order, List[OrderItem])] =
     DB readOnly { implicit session =>
       val orders = sql"select * from app_order where username = $username order by id desc"
         .map(rs => Order(
@@ -103,5 +123,5 @@ object OrderDAO extends Database {
         (order, items)
       }
     }
-  }
-}
+
+end OrderDAO

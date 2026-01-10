@@ -1,13 +1,14 @@
 package pharmacare.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, Label, TextField}
+import javafx.scene.control.{Button, Label, TextField, MenuButton, MenuItem}
 import javafx.scene.layout.FlowPane
 import scalafx.Includes.*
-import scalafx.scene.layout.{FlowPane as ScalaFlowPane}
+import scalafx.scene.layout.FlowPane as ScalaFlowPane
 import pharmacare.model.Medication
 import pharmacare.MyApp
 import pharmacare.dao.MedicationDAO
+import pharmacare.util.AlertUtil
 import pharmacare.view.components.ProductCard
 
 class MainScreenController:
@@ -18,6 +19,7 @@ class MainScreenController:
   @FXML var prevButton: Button = _
   @FXML var nextButton: Button = _
   @FXML var pageLabel: Label = _
+  @FXML var userMenuButton: MenuButton = _
 
   var currentPage: Int = 0
   val itemsPerPage: Int = 25
@@ -25,9 +27,27 @@ class MainScreenController:
   @FXML
   def initialize(): Unit =
 
-    if !MyApp.isAdmin then
-      addMedButton.visible = false
-      addMedButton.managed = false
+    if MyApp.isAdmin then
+
+      if addMedButton != null then
+        addMedButton.visible = true
+        addMedButton.managed = true
+
+      if userMenuButton != null then
+        val reportItem = new MenuItem("Sales Report")
+        reportItem.setStyle("-fx-font-weight: bold; -fx-text-fill: #2980b9;")
+
+
+        reportItem.setOnAction(_ => MyApp.showSalesReport())
+
+
+        userMenuButton.getItems.add(0, reportItem)
+
+    else
+
+      if addMedButton != null then
+        addMedButton.visible = false
+        addMedButton.managed = false
 
     refreshDisplay()
 
@@ -64,6 +84,13 @@ class MainScreenController:
 
   @FXML def handleViewCart(): Unit = MyApp.showCart()
 
+  @FXML
+  def handleViewReport(): Unit =
+    // Scala 3: if-then-else syntax without parentheses around condition (optional but idiomatic)
+    if MyApp.isAdmin then
+      MyApp.showSalesReport()
+    else
+      AlertUtil.showError("Access Denied", "Unauthorized", "Only administrators can view reports.")
 
   def refreshDisplay(): Unit =
     val sGrid = new ScalaFlowPane(medicineGrid)

@@ -34,7 +34,7 @@
                             </image>
                         </ImageView>
 
-                        <MenuButton text="My Account" styleClass="account-menu-button" prefHeight="30.0">
+                        <MenuButton fx:id="userMenuButton" text="My Account" styleClass="account-menu-button" prefHeight="30.0">
                             <items>
                                 <MenuItem text="My Profile" onAction="#handleProfile"/>
                                 <MenuItem text="Order History" onAction="#handleOrderHistory"/>
