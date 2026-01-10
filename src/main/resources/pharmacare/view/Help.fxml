@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Accordion?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<BorderPane prefHeight="600.0" prefWidth="800.0" styleClass="main-background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.HelpController">
+
+    <stylesheets>
+        <URL value="@../css/Styles.css" />
+        <URL value="@../css/MainScreen.css" />
+    </stylesheets>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="header-panel">
+            <padding><Insets bottom="15" left="20" right="20" top="15" /></padding>
+            <Button onAction="#handleBack" styleClass="btn-secondary" text="← Back" />
+            <Text styleClass="header-title" text="Help &amp; Support Center" />
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <VBox spacing="20.0">
+                <padding><Insets bottom="20" left="50" right="50" top="20" /></padding>
+
+                <Text style="-fx-font-size: 18px; -fx-fill: #2c3e50; -fx-font-weight: bold;" text="Frequently Asked Questions (FAQ)" />
+
+                <Accordion>
+                    <panes>
+                        <TitledPane animated="true" text="How do I create a new order?">
+                            <content>
+                                <VBox spacing="10" style="-fx-background-color: white;">
+                                    <Label wrapText="true" text="1. Browse products on the Main Screen." />
+                                    <Label wrapText="true" text="2. Click 'Add to Cart' on the desired items." />
+                                    <Label wrapText="true" text="3. Go to your Cart (top right button)." />
+                                    <Label wrapText="true" text="4. Click 'Checkout' to complete the payment." />
+                                </VBox>
+                            </content>
+                        </TitledPane>
+
+                        <TitledPane animated="true" text="I forgot my password. What should I do?">
+                            <content>
+                                <VBox spacing="10" style="-fx-background-color: white;">
+                                    <Label wrapText="true" text="Currently, please contact the administrator to reset your password manually." />
+                                    <Label wrapText="true" text="Or use the 'Forgot Password' simulation on the login screen." />
+                                </VBox>
+                            </content>
+                        </TitledPane>
+
+                        <TitledPane animated="true" text="How to view Sales Reports (Admin Only)?">
+                            <content>
+                                <VBox spacing="10" style="-fx-background-color: white;">
+                                    <Label wrapText="true" text="1. Log in with an Administrator account." />
+                                    <Label wrapText="true" text="2. Click 'My Account' in the top navigation bar." />
+                                    <Label wrapText="true" text="3. Select 'Sales Report' from the dropdown menu." />
+                                </VBox>
+                            </content>
+                        </TitledPane>
+
+                        <TitledPane animated="true" text="System Requirements">
+                            <content>
+                                <VBox spacing="10" style="-fx-background-color: white;">
+                                    <Label wrapText="true" text="• Java 17 or higher" />
+                                    <Label wrapText="true" text="• Scala 3.3.4" />
+                                    <Label wrapText="true" text="• Internet connection for database sync (optional)" />
+                                </VBox>
+                            </content>
+                        </TitledPane>
+
+                    </panes>
+                </Accordion>
+
+                <VBox spacing="10" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                    <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Still need help?" />
+                    <Label text="Contact our support team:" />
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Email: support@pharmacare.com" style="-fx-text-fill: #2980b9; -fx-cursor: hand;"/>
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Phone: +60 12-345 6789" />
+                    </HBox>
+                    <Label text="Version: 1.0.0 (Build 2026)" style="-fx-font-size: 10px; -fx-text-fill: gray;" />
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -5,12 +5,11 @@ import pharmacare.util.Database
 import scalikejdbc.*
 import java.sql.SQLException
 
-object MedicationDAO extends Database:
+object MedicationDAO extends Database with BaseDAO[Medication]:
 
   def initializeTable(): Unit = {
     DB autoCommit { implicit session =>
       try {
-        
         sql"""
           create table medication (
             id int generated always as identity primary key,
@@ -27,35 +26,35 @@ object MedicationDAO extends Database:
         """.execute.apply()
         println("Table MEDICATION created successfully.")
       } catch {
-        
         case e: SQLException if e.getSQLState == "X0Y32" =>
-     
+        // Table already exists, ignore
         case e: Exception =>
           e.printStackTrace()
       }
     }
   }
 
-  def getAll(): List[Medication] =
+  override def getAll(): List[Medication] =
     DB readOnly { implicit session =>
       sql"select * from medication"
         .map(Medication.fromResultSet)
         .list.apply()
     }
 
-  def save(med: Medication): Unit =
+
+  override def save(med: Medication): Unit =
     DB autoCommit { implicit session =>
       sql"""
         insert into medication (name, brand, form, category, symptoms, description, price, stock, image_path)
         values (
-          ${med.name.value}, 
-          ${med.brand.value}, 
-          ${med.form.value}, 
-          ${med.category.value}, 
-          ${med.symptoms.value}, 
-          ${med.description.value}, 
-          ${med.price.value}, 
-          ${med.stock.value}, 
+          ${med.name.value},
+          ${med.brand.value},
+          ${med.form.value},
+          ${med.category.value},
+          ${med.symptoms.value},
+          ${med.description.value},
+          ${med.price.value},
+          ${med.stock.value},
           ${med.imagePath.value}
         )
       """.update.apply()
@@ -64,7 +63,7 @@ object MedicationDAO extends Database:
   def update(med: Medication): Unit =
     DB autoCommit { implicit session =>
       sql"""
-        update medication 
+        update medication
         set brand = ${med.brand.value},
             form = ${med.form.value},
             category = ${med.category.value},
@@ -77,7 +76,7 @@ object MedicationDAO extends Database:
       """.update.apply()
     }
 
-  def delete(name: String): Unit =
+  override def delete(name: String): Unit =
     DB autoCommit { implicit session =>
       sql"delete from medication where name = $name".update.apply()
     }

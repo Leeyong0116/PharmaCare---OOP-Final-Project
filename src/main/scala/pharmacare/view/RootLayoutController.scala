@@ -60,4 +60,9 @@ class RootLayoutController:
     MyApp.showLoginScreen()
   }
 
+  @FXML
+  def handleAbout(event: ActionEvent): Unit = {
+    println("Opening Help/About page...")
+    MyApp.showHelpScreen()
+  }
 end RootLayoutController
