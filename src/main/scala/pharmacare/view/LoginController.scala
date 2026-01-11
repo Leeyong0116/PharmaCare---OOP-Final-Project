@@ -5,11 +5,12 @@ import javafx.scene.control.{Button, CheckBox, Label, PasswordField, TextField}
 import javafx.scene.text.Text
 import javafx.event.ActionEvent
 import pharmacare.MyApp
-import pharmacare.dao.UserDAO
-import pharmacare.model.{User, Admin, Customer}
+import pharmacare.dao.{UserDAO, CartItemDAO}
+import pharmacare.model.{User, Admin, Customer, CartItem, Cart}
 import pharmacare.util.{AlertUtil, ValidationUtil}
 import java.util.prefs.Preferences
 import scala.util.Random
+import scalafx.beans.property.ObjectProperty
 
 /**
  * Controller class for the Login and Registration screen.
@@ -107,7 +108,8 @@ class LoginController:
 
   /**
    * Authenticates the user against the database.
-   * If successful, saves credentials (if "Remember Me" is checked) and navigates to the main screen.
+   * If successful, saves credentials (if "Remember Me" is checked),
+   * restores the user's persistent shopping cart, and navigates to the main screen.
    */
   def handleLogin(userStr: String, passStr: String): Unit =
     val userOpt = UserDAO.find(userStr)
@@ -126,6 +128,23 @@ class LoginController:
           prefs.putBoolean(PREF_REMEMBER, false)
 
         MyApp.currentUser = Some(u)
+
+        // ---------------------------------------------------------
+        // Cart Persistence Restoration
+        // ---------------------------------------------------------
+        // 1. Retrieve saved items from the database
+        val savedItems = CartItemDAO.getItemsForUser(u.username.value)
+
+        // 2. Reset the in-memory cart to prevent data duplication from previous sessions
+        Cart.items.clear()
+
+        // 3. Rehydrate the UI model with retrieved database records
+        savedItems.foreach { case (med, qty) =>
+          // Wrap the primitive quantity in a reactive ObjectProperty for UI binding
+          Cart.items += new CartItem(med, ObjectProperty(qty))
+        }
+        println(s"INFO: Restored ${savedItems.length} items from database.")
+
         MyApp.showMainScreen()
 
       case _ =>
@@ -163,7 +182,6 @@ class LoginController:
   def handleForgotPassword(event: ActionEvent): Unit =
     val emailOpt = AlertUtil.showInput("Forgot Password", "Reset Password Request", "Please enter your registered email:")
 
-    // Using Scala 3 'if-then' syntax for control flow
     if emailOpt.isEmpty || emailOpt.get.trim.isEmpty then return
     val email = emailOpt.get
 

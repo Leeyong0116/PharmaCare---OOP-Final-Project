@@ -2,24 +2,24 @@ package pharmacare.util
 
 import pharmacare.model.{Cart, Medication}
 import pharmacare.util.AlertUtil
+import pharmacare.dao.CartItemDAO
+import pharmacare.MyApp
 
 /**
  * Utility object designed to manage shopping cart operations.
- * It encapsulates the logic for adding items to the cart, including stock validation
- * and user feedback mechanisms.
+ * Encapsulates logic for stock validation, real-time UI updates, and
+ * persistent storage synchronization via the Data Access Layer.
  */
 object CartUtil:
 
   /**
    * Facilitates the addition of medication items to the user's shopping cart.
-   * This method performs a pre-validation check against available stock levels
-   * before committing the transaction. Upon successful addition, it updates the
-   * local inventory model and triggers a callback function.
+   * Performs stock validation, persists the item to the database for session continuity,
+   * and updates the in-memory application state.
    *
    * @param med The specific medication entity to be added.
    * @param quantity The number of units requested by the user.
-   * @param onSuccess A call-by-name parameter representing a callback procedure
-   * to be executed immediately after a successful operation.
+   * @param onSuccess A call-by-name parameter representing a callback procedure.
    */
   def handleAddToCart(med: Medication, quantity: Int)(onSuccess: => Unit): Unit =
     val currentStock = med.stock.value
@@ -32,6 +32,18 @@ object CartUtil:
         s"Only $currentStock unit(s) left. Please choose less."
       )
     else
+      // ---------------------------------------------------------
+      // Database Persistence Synchronization
+      // ---------------------------------------------------------
+      // Persist the selected item to the 'cart_item' table immediately.
+      // This ensures the user's shopping progress is saved across sessions.
+      if MyApp.currentUser.isDefined then
+        val username = MyApp.currentUser.get.username.value
+        CartItemDAO.upsert(username, med.name.value, quantity)
+
+      // ---------------------------------------------------------
+      // In-Memory State Update
+      // ---------------------------------------------------------
       // Transaction: Iteratively add the specified number of items to the global Cart state
       (1 to quantity).foreach(_ => Cart.addItem(med))
 

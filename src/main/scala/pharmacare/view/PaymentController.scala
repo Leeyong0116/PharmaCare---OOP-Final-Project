@@ -5,7 +5,7 @@ import javafx.scene.control.Label
 import javafx.stage.{Stage, FileChooser}
 import javafx.stage.FileChooser.ExtensionFilter
 import pharmacare.model.{Cart, User}
-import pharmacare.dao.OrderDAO
+import pharmacare.dao.{OrderDAO, CartItemDAO}
 import pharmacare.util.{AlertUtil, FormatUtil, ReceiptGenerator}
 import pharmacare.MyApp
 import scalafx.Includes.*
@@ -49,9 +49,11 @@ class PaymentController:
 
   /**
    * Orchestrates the core payment processing logic.
-   * 1. Creates a new order record in the database.
-   * 2. Prompts the user to save a PDF receipt.
-   * 3. Clears the cart and navigates to the Order History screen upon success.
+   * 1. Persists the new order record in the database.
+   * 2. Generates and prompts the user to save a PDF receipt.
+   * 3. Purges the shopping cart from both the database (persistence layer) and memory
+   * to prevent duplicate purchases.
+   * 4. Redirects the user to the Order History screen.
    *
    * @param method The selected payment method string.
    */
@@ -82,9 +84,10 @@ class PaymentController:
         // User cancelled saving, but order is still valid
         AlertUtil.showInformation("Payment Successful", "Order Placed", "You can view this order in your History.")
 
-      // Finalize transaction: Close dialog, clear cart, and redirect user
-      dialogStage.close()
+      // Finalize transaction: Clear DB persistence, clear UI, close dialog, and redirect
+      CartItemDAO.clearCart(currentUser.username.value)
       Cart.clear()
+      dialogStage.close()
       MyApp.showOrderHistoryScreen()
 
     else

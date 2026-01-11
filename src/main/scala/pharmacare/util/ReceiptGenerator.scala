@@ -8,73 +8,35 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Utility object responsible for generating PDF receipts.
- * Uses the OpenPDF library (com.lowagie) to construct formatted documents containing
- * transaction details, itemized lists, and total calculations.
+ * Handles PDF receipt generation using the OpenPDF library.
  */
 object ReceiptGenerator:
 
   private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
   /**
-   * Generates a new receipt for an immediate checkout transaction.
-   * Converts current Cart items into a PDF document.
-   *
-   * @param targetFile The file location where the PDF will be saved.
-   * @param orderId The unique identifier for the new order.
-   * @param user The user performing the transaction.
-   * @param items The list of items currently in the cart.
-   * @param total The total cost of the transaction.
-   * @param paymentMethod The selected payment method.
+   * Generates a receipt for a current checkout transaction.
    */
   def saveTo(targetFile: File, orderId: Int, user: User, items: Seq[CartItem], total: Double, paymentMethod: String): Unit =
     val nowStr = LocalDateTime.now().format(formatter)
-
     generatePdf(
-      targetFile,
-      orderId,
-      user.username.value,
-      total,
-      paymentMethod,
-      nowStr,
+      targetFile, orderId, user.username.value, total, paymentMethod, nowStr,
       isReprint = false,
       items.map(i => (i.medication.name.value, i.quantity.value, i.total))
     )
 
   /**
-   * Regenerates a receipt for a historical order.
-   * Retrieves data from the Order model and formats it as a "Reprinted Copy".
-   *
-   * @param targetFile The file location where the PDF will be saved.
-   * @param order The historical order object.
-   * @param items The list of items associated with that historical order.
-   * @param user The user requesting the receipt.
+   * Regenerates a receipt for a historical order from the database.
    */
   def saveHistoryTo(targetFile: File, order: Order, items: Seq[OrderItem], user: User): Unit =
     generatePdf(
-      targetFile,
-      order.id,
-      user.username.value,
-      order.totalAmount,
-      order.paymentMethod,
-      order.orderDate,
+      targetFile, order.id, user.username.value, order.totalAmount, order.paymentMethod, order.orderDate,
       isReprint = true,
       items.map(i => (i.medName, i.quantity, i.price * i.quantity))
     )
 
   /**
-   * Core internal method for PDF construction.
-   * Orchestrates the document creation process, including header setup, table generation,
-   * and footer formatting.
-   *
-   * @param targetFile The output file.
-   * @param orderId Order ID to display.
-   * @param username Username to display.
-   * @param total Grand total amount.
-   * @param paymentMethod Payment method used.
-   * @param orderDate Date string of the transaction.
-   * @param isReprint Flag to indicate if this is a historical reprint.
-   * @param rows Sequence of tuples containing (Item Name, Quantity, Total Price) for the table.
+   * Internal method to construct the PDF document structure.
    */
   private def generatePdf(
                            targetFile: File,
@@ -86,57 +48,63 @@ object ReceiptGenerator:
                            isReprint: Boolean,
                            rows: Seq[(String, Int, Double)]
                          ): Unit =
-
     val document = new Document()
 
     try
       PdfWriter.getInstance(document, new FileOutputStream(targetFile))
       document.open()
 
-      // 1. Header Section
+      // 1. Header
       val titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22)
       val title = new Paragraph("PharmaCare Receipt", titleFont)
       title.setAlignment(Element.ALIGN_CENTER)
       document.add(title)
       document.add(new Paragraph("\n"))
 
-      // 2. Metadata Section
+      // 2. Metadata
       document.add(new Paragraph(s"Order ID:       #$orderId"))
       document.add(new Paragraph(s"Order Date:     $orderDate"))
       document.add(new Paragraph(s"Customer:       $username"))
       document.add(new Paragraph(s"Payment Method: $paymentMethod"))
       document.add(new Paragraph("\n"))
 
-      // 3. Table Section
+      // 3. Item Table
       val table = new PdfPTable(3)
       table.setWidthPercentage(100)
-      table.setWidths(Array(4f, 1f, 2f)) // Relative column widths
+      table.setWidths(Array(4f, 1f, 2f))
 
-      // Table Headers
+      // Headers
       addCell(table, "Item Description", bold = true)
       addCell(table, "Qty", bold = true)
       addCell(table, "Price (RM)", bold = true)
 
-      // Populate Table Rows
-      rows.foreach:
-        case (name, qty, itemTotal) =>
-          addCell(table, name)
-          addCell(table, qty.toString)
-          addCell(table, FormatUtil.formatPrice(itemTotal))
-
+      // Rows
+      rows.foreach { (name, qty, itemTotal) =>
+        addCell(table, name)
+        addCell(table, qty.toString)
+        addCell(table, FormatUtil.formatPrice(itemTotal))
+      }
       document.add(table)
 
-      // 4. Totals Section
+      // 4. Grand Total
       document.add(new Paragraph("\n"))
       val totalFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14)
       val totalPara = new Paragraph(s"Grand Total: ${FormatUtil.formatPrice(total)}", totalFont)
       totalPara.setAlignment(Element.ALIGN_RIGHT)
       document.add(totalPara)
 
-      // 5. Footer Section
-      document.add(new Paragraph("\n\n\n"))
+      // 5. Shipping Information
+      document.add(new Paragraph("\n"))
+      val shipFont = FontFactory.getFont(FontFactory.HELVETICA, 11)
+      val shipPara = new Paragraph(
+        "Your order has been confirmed. It will be shipped to your registered address within 3-5 business days.",
+        shipFont
+      )
+      shipPara.setAlignment(Element.ALIGN_CENTER)
+      document.add(shipPara)
 
-      // Conditional footer text based on reprint status
+      // 6. Footer
+      document.add(new Paragraph("\n\n"))
       val footerText = if isReprint then
         "Thank you for shopping with PharmaCare!\n(Reprinted Copy)"
       else
@@ -149,11 +117,10 @@ object ReceiptGenerator:
     catch
       case e: Exception => e.printStackTrace()
     finally
-      // Ensure document is always closed to flush streams and release file locks
       document.close()
 
   /**
-   * Helper method to add a formatted cell to the PDF table.
+   * Helper to add styled cells to the PDF table.
    */
   private def addCell(table: PdfPTable, text: String, bold: Boolean = false): Unit =
     val font = if bold then
