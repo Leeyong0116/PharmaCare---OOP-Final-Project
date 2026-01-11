@@ -26,7 +26,7 @@
                     </items>
                 </Menu>
 
-                <Menu mnemonicParsing="true" text="_View">
+                <Menu fx:id="viewMenu" mnemonicParsing="true" text="_View">
                     <items>
                         <MenuItem mnemonicParsing="true" onAction="#handleShowHome" text="_Products">
                             <accelerator>
@@ -39,6 +39,15 @@
                                 <KeyCodeCombination alt="UP" code="R" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
                             </accelerator>
                         </MenuItem>
+
+                        <SeparatorMenuItem fx:id="adminSeparator" mnemonicParsing="false" />
+
+                        <MenuItem fx:id="salesReportItem" mnemonicParsing="true" onAction="#handleShowSalesReport" text="Sales _Report">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="G" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+
                     </items>
                 </Menu>
 

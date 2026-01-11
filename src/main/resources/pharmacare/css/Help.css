@@ -1,0 +1,108 @@
+
+
+.root {
+    -fx-background-color: #F8F9FA;
+}
+
+
+.header-panel {
+    -fx-background-color: #BE5985;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 8, 0, 0, 2);
+}
+
+.header-title {
+    -fx-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1);
+}
+
+.btn-secondary {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-text-fill: white;
+    -fx-border-color: white;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-padding: 6 18;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: white;
+    -fx-text-fill: #BE5985;
+}
+
+/* --- FAQ SECTION --- */
+.faq-heading {
+    -fx-font-size: 18px;
+    -fx-fill: #2C3E50;
+    -fx-font-weight: bold;
+}
+
+.faq-content-box .label {
+    -fx-text-fill: #2C3E50;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-opacity: 1.0;
+}
+/* Accordion Styling */
+.titled-pane {
+    -fx-text-fill: #333;
+    -fx-font-size: 14px;
+}
+
+.titled-pane > .title {
+    -fx-background-color: white;
+    -fx-border-color: #E0E0E0;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 10;
+}
+
+.titled-pane:expanded > .title {
+    -fx-background-color: #FFEDFA;
+    -fx-text-fill: #BE5985;
+    -fx-font-weight: bold;
+    -fx-border-color: #FFB8E0;
+}
+
+.titled-pane > .content {
+    -fx-background-color: white;
+    -fx-border-color: transparent;
+}
+
+.faq-content-box {
+    -fx-padding: 15;
+    -fx-spacing: 8;
+    -fx-background-color: white;
+}
+
+/* --- SUPPORT BOX --- */
+.support-box {
+    -fx-background-color: white;
+    -fx-padding: 25;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 2);
+    -fx-border-color: #EEE;
+    -fx-border-radius: 12;
+}
+
+.support-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #BE5985;
+}
+
+.contact-link {
+    -fx-text-fill: #2980b9;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-underline: true;
+}
+
+.version-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #999;
+}
