@@ -24,7 +24,7 @@
 
 .product-card:hover {
     -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.4), 15, 0, 0, 8);
-    -fx-translate-y: -2; 
+    -fx-translate-y: -2;
 }
 
 .card-title {
@@ -110,4 +110,18 @@
 .btn-secondary:hover {
     -fx-background-color: #BE5985;
     -fx-text-fill: white;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 5 10;
+}
+
+.nav-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-radius: 5;
 }

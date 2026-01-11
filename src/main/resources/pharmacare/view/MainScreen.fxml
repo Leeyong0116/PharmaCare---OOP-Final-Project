@@ -3,16 +3,14 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.MenuButton?>
-<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -26,7 +24,7 @@
     <top>
         <VBox spacing="15.0" BorderPane.alignment="CENTER">
             <children>
-                <HBox alignment="CENTER" prefHeight="84.0" spacing="20.0" styleClass="pink-header">
+                <HBox alignment="CENTER_LEFT" prefHeight="84.0" spacing="10.0" styleClass="pink-header">
                     <children>
                         <ImageView fitHeight="79.0" fitWidth="117.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -34,18 +32,20 @@
                             </image>
                         </ImageView>
 
-                        <MenuButton fx:id="userMenuButton" text="My Account" styleClass="account-menu-button" prefHeight="30.0">
-                            <items>
-                                <MenuItem text="My Profile" onAction="#handleProfile"/>
-                                <MenuItem text="Order History" onAction="#handleOrderHistory"/>
+                        <Region HBox.hgrow="ALWAYS" />
 
-                                <SeparatorMenuItem />
+                        <Button text="My Profile" onAction="#handleProfile" styleClass="nav-button"/>
+                        <Button text="Order History" onAction="#handleOrderHistory" styleClass="nav-button"/>
 
-                                <MenuItem text="Logout" onAction="#handleLogout"/>
-                            </items>
-                        </MenuButton>
+                        <Label text="|" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 16px; -fx-padding: 0 5 0 5;" />
 
-                        <Button fx:id="addMedButton" text="Add New" styleClass="white-button" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="30.0" prefWidth="98.0"/>
+                        <Button text="Logout" onAction="#handleLogout" styleClass="nav-button"/>
+
+                        <Button fx:id="addMedButton" text="Add New" styleClass="white-button" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#handleAdd" prefHeight="30.0" prefWidth="98.0">
+                            <HBox.margin>
+                                <Insets left="15.0" />
+                            </HBox.margin>
+                        </Button>
                     </children>
                     <padding>
                         <Insets bottom="10.0" left="50.0" right="50.0" top="10.0" />
