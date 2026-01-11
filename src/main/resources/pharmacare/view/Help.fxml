@@ -25,7 +25,7 @@
         <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="header-panel">
             <padding><Insets bottom="20" left="30" right="30" top="20" /></padding>
             <Button onAction="#handleBack" styleClass="btn-secondary" text="← Back" />
-            <Text styleClass="header-title" text="Help &amp; Support Center" />
+            <Text styleClass="header-title" text="About &amp; Support" />
         </HBox>
     </top>
 
@@ -33,6 +33,55 @@
         <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
             <VBox spacing="30.0">
                 <padding><Insets bottom="40" left="50" right="50" top="30" /></padding>
+
+                <VBox spacing="10">
+                    <Text styleClass="faq-heading" text="About PharmaCare" />
+                    <Label wrapText="true" styleClass="about-text" text="PharmaCare is Malaysia's leading digital pharmacy solution, dedicated to making healthcare accessible, affordable, and convenient for everyone. Established in 2026, we bridge the gap between traditional pharmacy services and modern technology, ensuring that expert care is just a click away." />
+                </VBox>
+
+                <HBox spacing="20" alignment="CENTER" style="-fx-padding: 10 0 10 0;">
+
+                    <VBox styleClass="value-card" HBox.hgrow="ALWAYS" alignment="TOP_CENTER">
+                        <ImageView fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../Images/shield.png" />
+                            </image>
+                            <VBox.margin>
+                                <Insets bottom="15.0" />
+                            </VBox.margin>
+                        </ImageView>
+                        <Label text="100% Authentic" styleClass="value-title" />
+                        <Label text="Sourced directly from authorized manufacturers." wrapText="true" styleClass="value-desc" />
+                    </VBox>
+
+                    <VBox styleClass="value-card" HBox.hgrow="ALWAYS" alignment="TOP_CENTER">
+                        <ImageView fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../Images/expert.png" />
+                            </image>
+                            <VBox.margin>
+                                <Insets bottom="15.0" />
+                            </VBox.margin>
+                        </ImageView>
+                        <Label text="Expert Care" styleClass="value-title" />
+                        <Label text="Licensed pharmacists available for consultation." wrapText="true" styleClass="value-desc" />
+                    </VBox>
+
+                    <VBox styleClass="value-card" HBox.hgrow="ALWAYS" alignment="TOP_CENTER">
+                        <ImageView fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../Images/speed.png" />
+                            </image>
+                            <VBox.margin>
+                                <Insets bottom="15.0" />
+                            </VBox.margin>
+                        </ImageView>
+                        <Label text="Fast Delivery" styleClass="value-title" />
+                        <Label text="Same-day delivery for urgent medication needs." wrapText="true" styleClass="value-desc" />
+                    </VBox>
+                </HBox>
+
+                <Separator />
 
                 <Text styleClass="faq-heading" text="Frequently Asked Questions" />
 
@@ -145,6 +194,11 @@
                     </HBox>
 
                 </HBox>
+
+                <HBox alignment="CENTER">
+                    <Label styleClass="version-label" text="PharmaCare System v1.0.0 (Build 2026)" />
+                </HBox>
+
             </VBox>
         </ScrollPane>
     </center>

@@ -72,28 +72,36 @@ class MainScreenController:
 
   @FXML
   def handlePrev(): Unit =
+    // Decrement page index only if not currently on the first page
     if currentPage > 0 then
       currentPage -= 1
       refreshDisplay()
 
   @FXML
   def handleNext(): Unit =
+    // Increment page index only if not currently on the last page
     if currentPage < currentTotalPages - 1 then
       currentPage += 1
       refreshDisplay()
 
-
+  /**
+   * Handles the "Go" button click for direct page navigation.
+   * This method performs validation to ensure the input is:
+   * 1. A valid integer.
+   * 2. Within the bounds of the current total pages.
+   */
   @FXML
   def handlePageJump(): Unit =
+    // Sanitize input to avoid null pointer exceptions
     val input = if pageInput.getText == null then "" else pageInput.getText.trim
 
     if input.isEmpty then
-      return
+      return // Ignore empty inputs
 
     try
       val targetPage = input.toInt
 
-
+      // Validate that the requested page is within the 1 to TotalPages range
       if targetPage < 1 || targetPage > currentTotalPages then
         AlertUtil.showError(
           "Invalid Page Number",
@@ -101,10 +109,11 @@ class MainScreenController:
           s"Please enter a page number between 1 and $currentTotalPages."
         )
       else
-        // Convert 1-based user input to 0-based index
+        // Success: Update state.
+        // Convert the 1-based user input (Human friendly) to a 0-based index (Array friendly).
         currentPage = targetPage - 1
         refreshDisplay()
-        pageInput.clear() // Clear input after successful jump
+        pageInput.clear() // Clear the input field to indicate success
 
     catch
       case _: NumberFormatException =>
@@ -114,10 +123,16 @@ class MainScreenController:
           "Please enter a valid numeric page number."
         )
 
+  // === About Page Navigation ===
+  @FXML
+  def handleHelp(): Unit =
+    MyApp.showHelpScreen()
+
   // === Search & Action Handlers ===
 
   @FXML
   def handleSearch(): Unit =
+    // Reset to the first page whenever a new search is performed
     currentPage = 0
     refreshDisplay()
 
@@ -138,7 +153,7 @@ class MainScreenController:
     val sGrid = new ScalaFlowPane(medicineGrid)
     sGrid.children.clear()
 
-    // 1. Fetch & Filter
+    // 1. Fetch & Filter Data
     val allMeds = MedicationDAO.getAll()
     val availableMeds = allMeds.filter(_.stock.value > 0)
     val searchText = if searchField.getText == null then "" else searchField.getText.trim.toLowerCase
@@ -154,24 +169,29 @@ class MainScreenController:
               m.category.value.toLowerCase.contains(k) ||
               m.symptoms.value.toLowerCase.split(",").exists(_.trim.contains(k))
 
-
+    // 2. Pagination Logic
     val totalItems = filteredList.length
-    // Update the class-level variable so handlePageJump knows the limit
+
+    // Calculate total pages based on filtered results.
+    // Logic: (total - 1) / itemsPerPage + 1 ensures correct rounding up for partial pages.
     this.currentTotalPages = if totalItems == 0 then 1 else (totalItems - 1) / itemsPerPage + 1
 
-
+    // Boundary Check: Ensure currentPage remains valid if the list size shrinks (e.g., after filtering)
     if currentPage >= currentTotalPages then currentPage = currentTotalPages - 1
     if currentPage < 0 then currentPage = 0
 
+    // 3. Render Grid
     if filteredList.isEmpty then
       val noMatchLabel = new scalafx.scene.control.Label("No products found.")
       noMatchLabel.style = "-fx-font-size: 24px; -fx-text-fill: #BE5985; -fx-font-weight: bold; -fx-padding: 50;"
       sGrid.children.add(noMatchLabel)
 
+      // Disable navigation if no data
       pageLabel.text = "Page 0 of 0"
       prevButton.disable = true
       nextButton.disable = true
     else
+      // Slice the list to get only the items for the current view
       val startIndex = currentPage * itemsPerPage
       val endIndex = Math.min(startIndex + itemsPerPage, totalItems)
       val medsForCurrentPage = filteredList.slice(startIndex, endIndex)
@@ -180,8 +200,9 @@ class MainScreenController:
         val card = new ProductCard(med, () => refreshDisplay())
         sGrid.children.add(card)
 
+      // Update Pagination UI Controls
       pageLabel.text = s"Page ${currentPage + 1} of $currentTotalPages"
-      prevButton.disable = (currentPage == 0)
-      nextButton.disable = (currentPage >= currentTotalPages - 1)
+      prevButton.disable = (currentPage == 0) // Disable "Prev" if on first page
+      nextButton.disable = (currentPage >= currentTotalPages - 1) // Disable "Next" if on last page
 
 end MainScreenController

@@ -34,9 +34,9 @@
 
                         <Region HBox.hgrow="ALWAYS" />
 
-                        <Button text="My Profile" onAction="#handleProfile" styleClass="nav-button"/>
+                        <Button text="About Us" onAction="#handleHelp" styleClass="nav-button"/>
                         <Button text="Order History" onAction="#handleOrderHistory" styleClass="nav-button"/>
-
+                        <Button text="My Profile" onAction="#handleProfile" styleClass="nav-button"/>
                         <Label text="|" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 16px; -fx-padding: 0 5 0 5;" />
 
                         <Button text="Logout" onAction="#handleLogout" styleClass="nav-button"/>
