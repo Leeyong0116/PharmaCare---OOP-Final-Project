@@ -9,7 +9,7 @@
             style="-fx-background-color: #F8F9FA;">
 
     <stylesheets>
-        <URL value="@PharmaCareTheme.css" />
+        <URL value="@../css/Styles.css" />
     </stylesheets>
 
     <top>

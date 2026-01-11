@@ -5,15 +5,11 @@
     -fx-background-color: white;
 }
 
-
 .grid-pane {
     -fx-background-color: #FFEDFA;
 }
 
-
-
-/* Product Card Styling  */
-
+/* Product Card Styling */
 .product-card {
     -fx-background-color: white;
     -fx-padding: 15;
@@ -22,13 +18,13 @@
     -fx-border-radius: 15;
     -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.2), 10, 0, 0, 5);
     -fx-cursor: hand;
-    -fx-spacing: 10; /* Space between elements inside vbox */
+    -fx-spacing: 10;
     -fx-alignment: center;
 }
 
 .product-card:hover {
     -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.4), 15, 0, 0, 8);
-    -fx-translate-y: -2; /* Slight lift effect */
+    -fx-translate-y: -2; 
 }
 
 .card-title {
@@ -42,7 +38,6 @@
     -fx-text-fill: #EC7FA9;
     -fx-font-weight: bold;
 }
-
 
 .card-stock {
     -fx-font-size: 12px;
@@ -58,7 +53,6 @@
     -fx-border-radius: 10;
 }
 
-
 .btn-add-cart {
     -fx-background-color: #EC7FA9;
     -fx-text-fill: white;
@@ -71,7 +65,6 @@
     -fx-background-color: #d65d8e;
 }
 
-
 .btn-delete {
     -fx-background-color: #FF4D4D;
     -fx-text-fill: white;
@@ -82,4 +75,39 @@
 
 .btn-delete:hover {
     -fx-background-color: #cc0000;
+}
+
+.pagination-bar {
+    -fx-alignment: center;
+    -fx-spacing: 20;
+    -fx-padding: 20 20 20 20;
+    -fx-background-color: transparent;
+}
+
+
+.jump-field {
+    -fx-pref-width: 50;
+    -fx-alignment: center;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-color: #ccc;
+}
+
+.jump-field:focused {
+    -fx-border-color: #BE5985;
+}
+
+.btn-secondary {
+    -fx-background-color: white;
+    -fx-text-fill: #BE5985;
+    -fx-border-color: #BE5985;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+    -fx-padding: 4 12;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #BE5985;
+    -fx-text-fill: white;
 }
