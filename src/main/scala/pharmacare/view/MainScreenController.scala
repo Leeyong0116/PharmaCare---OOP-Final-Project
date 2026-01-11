@@ -11,13 +11,23 @@ import pharmacare.dao.MedicationDAO
 import pharmacare.util.AlertUtil
 import pharmacare.view.components.ProductCard
 
+/**
+ * Controller for the Main Dashboard (Product Catalog).
+ * * Responsibilities:
+ * 1. Displaying the product inventory in a responsive Grid.
+ * 2. Implementing Role-Based Access Control (RBAC) to show/hide Admin features.
+ * 3. Handling Pagination (Next, Prev, Jump to Page).
+ * 4. Performing multi-field search filtering (Name, Brand, Category, Symptoms).
+ */
 class MainScreenController:
 
-  // UI Components linked via FXML
+  // === FXML UI Components ===
   @FXML private var medicineGrid: FlowPane = _
   @FXML private var searchField: TextField = _
+
+  // === ACTION BUTTONS (Admin Only) ===
   @FXML private var addMedButton: Button = _
-  @FXML private var userMenuButton: MenuButton = _
+  @FXML private var salesReportButton: Button = _
 
   // === PAGINATION UI ELEMENTS ===
   @FXML private var prevButton: Button = _
@@ -25,32 +35,43 @@ class MainScreenController:
   @FXML private var pageLabel: Label = _
   @FXML private var pageInput: TextField = _
 
-  // Pagination State
+  // === Pagination State ===
   var currentPage: Int = 0
   val itemsPerPage: Int = 16
   var currentTotalPages: Int = 1
 
+  /**
+   * Initializes the controller class.
+   * This method runs automatically after the FXML is loaded.
+   * It handles the initial RBAC check to toggle visibility of administrative buttons.
+   */
   @FXML
   def initialize(): Unit =
-    // RBAC Setup
+    // RBAC Setup (Role-Based Access Control)
     if MyApp.isAdmin then
+      // SHOW Admin Buttons
       if addMedButton != null then
         addMedButton.visible = true
-        addMedButton.managed = true
+        addMedButton.managed = true // managed=true ensures the button takes up layout space
 
-      if userMenuButton != null then
-        val reportItem = new MenuItem("Sales Report")
-        reportItem.setStyle("-fx-font-weight: bold; -fx-text-fill: #2980b9;")
-        reportItem.setOnAction(_ => MyApp.showSalesReport())
-        userMenuButton.getItems.add(0, reportItem)
+      if salesReportButton != null then
+        salesReportButton.visible = true
+        salesReportButton.managed = true
     else
+      // HIDE Admin Buttons for Customers
       if addMedButton != null then
         addMedButton.visible = false
-        addMedButton.managed = false
+        addMedButton.managed = false // managed=false removes the button from the layout flow completely
 
+      if salesReportButton != null then
+        salesReportButton.visible = false
+        salesReportButton.managed = false
+
+    // Load initial data
     refreshDisplay()
 
   // === Navigation Handlers ===
+
   @FXML
   def handleLogout(): Unit =
     MyApp.currentUser = None
@@ -58,8 +79,10 @@ class MainScreenController:
 
   @FXML
   def handleOrderHistory(): Unit = MyApp.showOrderHistoryScreen()
+
   @FXML
   def handleProfile(): Unit = MyApp.showProfileScreen()
+
   @FXML
   def handleViewCart(): Unit = MyApp.showCart()
 
@@ -67,6 +90,11 @@ class MainScreenController:
   def handleViewReport(): Unit =
     if MyApp.isAdmin then MyApp.showSalesReport()
     else AlertUtil.showError("Access Denied", "Unauthorized", "Only administrators can view reports.")
+
+  // === About Page Navigation ===
+  @FXML
+  def handleHelp(): Unit =
+    MyApp.showHelpScreen()
 
   // === Pagination Handlers ===
 
@@ -86,58 +114,39 @@ class MainScreenController:
 
   /**
    * Handles the "Go" button click for direct page navigation.
-   * This method performs validation to ensure the input is:
-   * 1. A valid integer.
-   * 2. Within the bounds of the current total pages.
+   * Validates that the input is a number and falls within valid page ranges.
    */
   @FXML
   def handlePageJump(): Unit =
-    // Sanitize input to avoid null pointer exceptions
     val input = if pageInput.getText == null then "" else pageInput.getText.trim
 
-    if input.isEmpty then
-      return // Ignore empty inputs
+    if input.isEmpty then return
 
     try
       val targetPage = input.toInt
-
-      // Validate that the requested page is within the 1 to TotalPages range
+      // Validate bounds (1 to TotalPages)
       if targetPage < 1 || targetPage > currentTotalPages then
-        AlertUtil.showError(
-          "Invalid Page Number",
-          "Page Out of Bounds",
-          s"Please enter a page number between 1 and $currentTotalPages."
-        )
+        AlertUtil.showError("Invalid Page Number", "Page Out of Bounds", s"Please enter a page number between 1 and $currentTotalPages.")
       else
-        // Success: Update state.
-        // Convert the 1-based user input (Human friendly) to a 0-based index (Array friendly).
+        // Convert 1-based user input to 0-based internal index
         currentPage = targetPage - 1
         refreshDisplay()
-        pageInput.clear() // Clear the input field to indicate success
-
+        pageInput.clear()
     catch
       case _: NumberFormatException =>
-        AlertUtil.showError(
-          "Invalid Input",
-          "Not a Number",
-          "Please enter a valid numeric page number."
-        )
-
-  // === About Page Navigation ===
-  @FXML
-  def handleHelp(): Unit =
-    MyApp.showHelpScreen()
+        AlertUtil.showError("Invalid Input", "Not a Number", "Please enter a valid numeric page number.")
 
   // === Search & Action Handlers ===
 
   @FXML
   def handleSearch(): Unit =
-    // Reset to the first page whenever a new search is performed
+    // Reset to the first page whenever a new search is performed to avoid empty views
     currentPage = 0
     refreshDisplay()
 
   @FXML
   def handleAdd(): Unit =
+    // Open the Edit Dialog in "Create Mode" (None passed as argument)
     if MyApp.showMedicationEditDialog(None) then refreshDisplay()
 
   @FXML
@@ -149,19 +158,29 @@ class MainScreenController:
 
   // === Display Logic ===
 
+  /**
+   * Refreshes the product grid display.
+   * This core method handles:
+   * 1. Data Fetching from DAO.
+   * 2. Filtering logic (Search + Stock).
+   * 3. Pagination calculations.
+   * 4. Dynamic rendering of ProductCards.
+   */
   def refreshDisplay(): Unit =
     val sGrid = new ScalaFlowPane(medicineGrid)
     sGrid.children.clear()
 
     // 1. Fetch & Filter Data
     val allMeds = MedicationDAO.getAll()
+    // Only show items that are in stock
     val availableMeds = allMeds.filter(_.stock.value > 0)
     val searchText = if searchField.getText == null then "" else searchField.getText.trim.toLowerCase
 
+    // Advanced Search Filter: Checks Name, Brand, Category, AND Symptoms
     val filteredList =
       if searchText.isEmpty then availableMeds
       else
-        val keywords = searchText.split("\\s+")
+        val keywords = searchText.split("\\s+") // Split input by spaces to allow multi-word search
         availableMeds.filter: m =>
           keywords.forall: k =>
             m.name.value.toLowerCase.contains(k) ||
@@ -171,9 +190,7 @@ class MainScreenController:
 
     // 2. Pagination Logic
     val totalItems = filteredList.length
-
-    // Calculate total pages based on filtered results.
-    // Logic: (total - 1) / itemsPerPage + 1 ensures correct rounding up for partial pages.
+    // Calculate total pages required (rounding up)
     this.currentTotalPages = if totalItems == 0 then 1 else (totalItems - 1) / itemsPerPage + 1
 
     // Boundary Check: Ensure currentPage remains valid if the list size shrinks (e.g., after filtering)
@@ -186,7 +203,7 @@ class MainScreenController:
       noMatchLabel.style = "-fx-font-size: 24px; -fx-text-fill: #BE5985; -fx-font-weight: bold; -fx-padding: 50;"
       sGrid.children.add(noMatchLabel)
 
-      // Disable navigation if no data
+      // Disable navigation buttons if no data
       pageLabel.text = "Page 0 of 0"
       prevButton.disable = true
       nextButton.disable = true
@@ -196,6 +213,7 @@ class MainScreenController:
       val endIndex = Math.min(startIndex + itemsPerPage, totalItems)
       val medsForCurrentPage = filteredList.slice(startIndex, endIndex)
 
+      // Instantiate a ProductCard for each medication and add to grid
       medsForCurrentPage.foreach: med =>
         val card = new ProductCard(med, () => refreshDisplay())
         sGrid.children.add(card)

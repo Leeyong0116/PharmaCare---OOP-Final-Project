@@ -1,29 +1,32 @@
 package pharmacare.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{TextField, TextArea, Button}
+import javafx.scene.control.{Button, ComboBox, MenuButton, TextArea, TextField, CheckMenuItem}
 import javafx.scene.image.{Image, ImageView}
-import javafx.stage.{Stage, FileChooser}
+import javafx.stage.{FileChooser, Stage}
 import javafx.stage.FileChooser.ExtensionFilter
 import pharmacare.model.Medication
 import pharmacare.dao.MedicationDAO
-import pharmacare.util.{AlertUtil, ValidationUtil, ImageUtil}
+import pharmacare.util.{AlertUtil, ImageUtil, ValidationUtil}
 import scalafx.Includes.*
+import scalafx.collections.ObservableBuffer
+
+import scala.jdk.CollectionConverters.*
 import java.io.File
 
 /**
  * Controller for the Medication Edit/Create Dialog.
- * Handles user input for medication details, including text fields and image selection.
- * Supports both creating new medications and editing existing ones.
+ * Handles user input for medication details.
+ * Implements Dropdown Lists (ComboBoxes) for Brand, Form, and Category to ensure data integrity.
  */
 class MedicationEditDialogController:
 
-  // UI Components linked via FXML
+
   @FXML var nameField: TextField = _
-  @FXML var brandField: TextField = _
-  @FXML var formField: TextField = _
-  @FXML var categoryField: TextField = _
-  @FXML var symptomsField: TextField = _
+  @FXML var brandComboBox: ComboBox[String] = _
+  @FXML var formComboBox: ComboBox[String] = _
+  @FXML var categoryComboBox: ComboBox[String] = _
+  @FXML var symptomsMenuButton: MenuButton = _
   @FXML var priceField: TextField = _
   @FXML var stockField: TextField = _
   @FXML var imagePathField: TextField = _
@@ -38,30 +41,74 @@ class MedicationEditDialogController:
   var okClicked: Boolean = false
 
   /**
+   * Initializes the controller class.
+   * This method runs automatically after the FXML is loaded.
+   * It populates the ComboBoxes with standard pharmaceutical data.
+   */
+  @FXML
+  def initialize(): Unit =
+    // 1. Define Standard Data Lists
+    // Using predefined lists prevents user typos (e.g., "Pfizer" vs "pfizer")
+    val brands = ObservableBuffer("PharmaCare", "Pfizer", "GSK", "Bayer", "Novartis", "Roche", "Johnson & Johnson", "Panadol")
+    val forms = ObservableBuffer("Tablet", "Capsule", "Liquid", "Cream", "Injection", "Drop", "Inhaler")
+    val categories = ObservableBuffer("Pain Relief", "Antibiotics", "Supplements", "First Aid", "Allergy", "Cold & Flu", "Digestive Health")
+    val symptomOptions = List("Fever", "Headache", "Cough", "Flu", "Sore Throat", "Fatigue", "Nausea", "Dizziness", "Pain", "Rash")
+    // 2. Bind Lists to UI Components
+    brandComboBox.setItems(brands)
+    formComboBox.setItems(forms)
+    categoryComboBox.setItems(categories)
+
+    symptomOptions.foreach { symptom =>
+      val item = new CheckMenuItem(symptom)
+
+      // When a user clicks a checkbox, update the button text to show what is selected
+      item.setOnAction(_ => updateSymptomsDisplay())
+
+      symptomsMenuButton.getItems.add(item)
+    }
+
+  def updateSymptomsDisplay(): Unit =
+    // Filter the items to find which ones are selected
+    val selectedItems = symptomsMenuButton.getItems.asScala
+      .filter(item => item.asInstanceOf[CheckMenuItem].isSelected)
+      .map(_.getText)
+
+    if selectedItems.isEmpty then
+      symptomsMenuButton.setText("Select Symptoms...")
+    else
+      // Join them with commas
+      symptomsMenuButton.setText(selectedItems.mkString(", "))
+  /**
    * Populates the dialog fields with data from an existing medication.
-   * If a medication is provided (Edit Mode), the name field is set to read-only
-   * as the primary key cannot be changed.
    *
    * @param med The medication object to edit.
    */
   def setMedication(med: Medication): Unit =
     this.medication = Some(med)
 
-    // Bind data to UI fields
     nameField.text = med.name.value
-    brandField.text = med.brand.value
-    formField.text = med.form.value
-    categoryField.text = med.category.value
-    symptomsField.text = med.symptoms.value
+    brandComboBox.setValue(med.brand.value)
+    formComboBox.setValue(med.form.value)
+    categoryComboBox.setValue(med.category.value)
+
+    // --- CHANGED: Load Symptoms into Checkboxes ---
+    // The database string might look like "Fever, Headache"
+    val existingSymptoms = med.symptoms.value.split(",").map(_.trim).toSet
+
+    // Loop through menu items and check the ones that exist in the database
+    symptomsMenuButton.getItems.asScala.foreach { item =>
+      val checkItem = item.asInstanceOf[CheckMenuItem]
+      if existingSymptoms.contains(checkItem.getText) then
+        checkItem.setSelected(true)
+    }
+    updateSymptomsDisplay() // Refresh text
+
     priceField.text = med.price.value.toString
     stockField.text = med.stock.value.toString
     imagePathField.text = med.imagePath.value
     descriptionArea.text = med.description.value
-
-    // Disable editing of the primary key (Name) in Edit Mode
     nameField.setEditable(false)
 
-    // Load and display the product image
     try
       previewImageView.image = ImageUtil.loadProductImage(med.imagePath.value)
     catch
@@ -69,8 +116,6 @@ class MedicationEditDialogController:
 
   /**
    * Opens a FileChooser dialog to allow the user to select a product image.
-   * Filters selection to standard image formats (PNG, JPG, JPEG).
-   * Updates the preview image and the image path text field upon selection.
    */
   @FXML
   def handleChooseImage(): Unit =
@@ -84,41 +129,37 @@ class MedicationEditDialogController:
 
     if selectedFile != null then
       try
-        // Update the image view immediately for user feedback
         val image = new Image(selectedFile.toURI.toString)
         previewImageView.image = image
-
-        // Store the filename (Note: In a real app, file copying logic would go here)
         imagePathField.text = selectedFile.getName
-
       catch
         case e: Exception =>
           AlertUtil.showError("Error", "Image Load Failed", "Could not load the selected image.")
 
   /**
    * Handles the 'OK' button click.
-   * Validates all input fields. If valid, it either creates a new medication record
-   * or updates the existing one in the database using the DAO.
+   * Saves the data if validation passes.
    */
   @FXML
   def handleOk(): Unit =
     if isInputValid() then
-      // Extract data from fields
       val name = nameField.text.value
-      val brand = brandField.text.value
-      val form = formField.text.value
-      val category = categoryField.text.value
-      val symptoms = symptomsField.text.value
+
+      // Extract values from ComboBoxes
+      // We check for null to avoid NullPointerExceptions if the box was left untouched
+      val brand = if brandComboBox.getValue == null then "" else brandComboBox.getValue
+      val form = if formComboBox.getValue == null then "" else formComboBox.getValue
+      val category = if categoryComboBox.getValue == null then "" else categoryComboBox.getValue
+
+      val symptoms = if symptomsMenuButton.getText == "Select Symptoms..." then "" else symptomsMenuButton.getText
       val price = priceField.text.value.toDouble
       val stock = stockField.text.value.toInt
-
-      // Default image fallback
       val img = if imagePathField.text.value.isEmpty then "default.png" else imagePathField.text.value
       val desc = descriptionArea.text.value
 
       medication match
         case Some(med) =>
-          // UPDATE Operation
+          // Update existing medication
           med.brand.value = brand
           med.form.value = form
           med.category.value = category
@@ -130,33 +171,40 @@ class MedicationEditDialogController:
           MedicationDAO.update(med)
 
         case None =>
-          // CREATE Operation
+          // Create new medication
           val newMed = new Medication(name, brand, form, category, symptoms, desc, price, stock, img)
           MedicationDAO.save(newMed)
 
       okClicked = true
       dialogStage.close()
 
-  /**
-   * Closes the dialog without saving changes.
-   */
   @FXML
   def handleCancel(): Unit =
     dialogStage.close()
 
   /**
    * Validates the user input.
-   * Checks for empty mandatory fields and correct data types (Double for price, Int for stock).
-   *
-   * @return true if all inputs are valid, false otherwise.
+   * Ensures all Dropdowns have a selection and numeric fields are valid.
    */
   def isInputValid(): Boolean =
     var errorMessage = ""
 
     if ValidationUtil.isEmpty(nameField.text.value) then errorMessage += "Invalid name!\n"
-    if ValidationUtil.isEmpty(brandField.text.value) then errorMessage += "Invalid brand!\n"
 
-    // Type validation for numeric fields
+    // Validate Dropdown Selections
+    if brandComboBox.getValue == null || brandComboBox.getValue.isEmpty then
+      errorMessage += "Please select a Brand!\n"
+
+    if formComboBox.getValue == null || formComboBox.getValue.isEmpty then
+      errorMessage += "Please select a Form!\n"
+
+    if categoryComboBox.getValue == null || categoryComboBox.getValue.isEmpty then
+      errorMessage += "Please select a Category!\n"
+
+    if symptomsMenuButton.getText == "Select Symptoms..." || symptomsMenuButton.getText.isEmpty then
+      errorMessage += "Please select at least one Symptom!\n"
+
+    // Validate Numbers
     if ValidationUtil.isEmpty(priceField.text.value) || !ValidationUtil.isDouble(priceField.text.value) then
       errorMessage += "Invalid price! Must be a number.\n"
 

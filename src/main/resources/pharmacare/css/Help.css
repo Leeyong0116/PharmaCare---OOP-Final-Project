@@ -1,10 +1,14 @@
-/* Help.css - FIXED COLORS */
+/* =============================================================================
+   PharmaCare Help Screen Stylesheet
+   ============================================================================= */
 
+/* --- 1. GLOBAL SETTINGS --- */
 .root {
-    -fx-background-color: #F8F9FA;
+    -fx-background-color: #F8F9FA; /* Light Grey Background */
+    -fx-font-family: "Segoe UI", sans-serif;
 }
 
-/* --- HEADER --- */
+/* --- 2. HEADER PANEL --- */
 .header-panel {
     -fx-background-color: #BE5985;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 8, 0, 0, 2);
@@ -16,6 +20,7 @@
     -fx-font-weight: bold;
 }
 
+/* Back Button */
 .btn-secondary {
     -fx-background-color: rgba(255, 255, 255, 0.2);
     -fx-text-fill: white;
@@ -33,68 +38,146 @@
     -fx-text-fill: #BE5985;
 }
 
-/* --- FAQ SECTION --- */
-.faq-heading {
-    -fx-font-size: 22px;
-    -fx-fill: #BE5985; /* Pink Heading */
+/* --- 3. HERO SECTION (Main Titles) --- */
+.hero-title {
+    -fx-font-size: 64px;
+    -fx-fill: #BE5985;
     -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 2, 0, 0, 1);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 0, 1);
+    -fx-text-alignment: center;
 }
 
-.faq-content-box {
-    -fx-padding: 15;
-    -fx-spacing: 8;
-    -fx-background-color: white;
+.hero-subtitle {
+    -fx-font-size: 32px;
+    -fx-text-fill: #555555;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
 }
 
-.faq-content-box .label {
-    -fx-text-fill: #333333; /* Dark Grey for FAQ answers */
-    -fx-font-size: 14px;
-}
-
-/* --- ABOUT SECTION (FIXED VISIBILITY) --- */
-
-/* The paragraph text under "About PharmaCare" */
 .about-text {
-    -fx-font-size: 15px;       /* Bigger font */
-    -fx-text-fill: #333333;    /* DARK GREY (Not White) */
+    -fx-font-size: 15px;
+    -fx-text-fill: #333333;
     -fx-line-spacing: 4;
     -fx-font-weight: normal;
-    -fx-effect: null;          /* Remove any glow/shadows */
 }
 
-/* The 3 Cards Container */
+/* --- 4. VALUE CARDS (Authentic, Expert, Delivery) --- */
 .value-card {
-    -fx-background-color: white; /* Force WHITE background */
+    -fx-background-color: white;
     -fx-background-radius: 15;
     -fx-border-radius: 15;
     -fx-border-color: #E0E0E0;
     -fx-border-width: 1;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 2); /* Stronger Shadow */
-    -fx-padding: 20;
-    -fx-alignment: center;
-    -fx-min-width: 200;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 2);
+    -fx-padding: 30;
+    -fx-alignment: top-center;
+    -fx-min-width: 220;
+    -fx-min-height: 280;
+    -fx-spacing: 15;
 }
 
 .value-icon {
-    -fx-font-size: 32px;
+    -fx-effect: dropshadow(three-pass-box, rgba(190, 89, 133, 0.3), 10, 0, 0, 5);
     -fx-padding: 0 0 10 0;
-    -fx-fill: #333;
 }
 
 .value-title {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
-    -fx-text-fill: #BE5985; /* Pink Title */
+    -fx-text-fill: #BE5985;
 }
 
 .value-desc {
     -fx-font-size: 13px;
-    -fx-text-fill: #555555; /* Dark Grey Description */
+    -fx-text-fill: #555555;
     -fx-text-alignment: center;
 }
 
-/* --- STORE LOCATOR SECTION --- */
+/* --- 5. FAQ SECTION (Accordion) --- */
+.faq-heading {
+    -fx-font-size: 22px;
+    -fx-fill: #BE5985;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 2, 0, 0, 1);
+}
+
+.accordion {
+    -fx-background-color: transparent;
+}
+
+.titled-pane {
+    -fx-text-fill: #333;
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 15 0; /* Gap between cards */
+}
+
+/* Title Bar (Collapsed) */
+.titled-pane > .title {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #E0E0E0;
+    -fx-border-width: 1;
+    -fx-padding: 12 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+    -fx-cursor: hand;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #BE5985;
+}
+
+/* Hover State */
+.titled-pane:hover > .title {
+    -fx-background-color: #FFF0F5;
+    -fx-border-color: #BE5985;
+    -fx-text-fill: #a0486f;
+}
+
+/* Focused State */
+.titled-pane:focused > .title {
+    -fx-color: transparent;
+}
+
+/* Expanded State (Active) */
+.titled-pane:expanded > .title {
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-radius: 10 10 0 0;
+    -fx-border-bottom-color: transparent;
+    -fx-background-color: #BE5985;
+    -fx-text-fill: white;
+}
+
+/* Arrow Icon Logic */
+.titled-pane > .title > .arrow-button > .arrow {
+    -fx-background-color: #BE5985;
+}
+
+.titled-pane:expanded > .title > .arrow-button > .arrow {
+    -fx-background-color: white;
+}
+
+/* Content Area (The Answer Box) */
+.titled-pane > .content {
+    -fx-background-color: white;
+    -fx-border-color: #BE5985;
+    -fx-border-width: 0 1 1 1;
+    -fx-background-radius: 0 0 10 10;
+    -fx-border-radius: 0 0 10 10;
+    -fx-padding: 15;
+}
+
+.faq-content-box {
+    -fx-padding: 5;
+    -fx-spacing: 8;
+    -fx-background-color: transparent;
+}
+
+.faq-content-box .label {
+    -fx-text-fill: #333333;
+    -fx-font-size: 14px;
+}
+
+/* --- 6. STORE LOCATOR SECTION --- */
 .store-card {
     -fx-background-color: white;
     -fx-border-color: #BE5985;
@@ -111,17 +194,23 @@
     -fx-text-fill: #2C3E50;
 }
 
-.contact-text {
-    -fx-text-fill: #555;
-    -fx-font-size: 14px;
-}
-
 .store-photo {
     -fx-background-radius: 8;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 4, 0, 0, 1);
 }
 
+.contact-text {
+    -fx-text-fill: #555;
+    -fx-font-size: 14px;
+}
+
+.icon-label {
+    -fx-font-size: 16px; /* Emojis size */
+}
+
+/* --- 7. FOOTER --- */
 .version-label {
     -fx-text-fill: #888;
     -fx-font-size: 11px;
+    -fx-padding: 20 0 0 0;
 }

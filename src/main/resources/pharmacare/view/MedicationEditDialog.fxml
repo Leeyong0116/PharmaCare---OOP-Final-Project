@@ -12,7 +12,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ComboBox?>
 
+<?import javafx.scene.control.MenuButton?>
 <AnchorPane prefHeight="550.0" prefWidth="700.0" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.MedicationEditDialogController">
     <children>
         <HBox spacing="20.0" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
@@ -38,16 +40,16 @@
                         <TextField fx:id="nameField" GridPane.columnIndex="1" />
 
                         <Label text="Brand:" GridPane.rowIndex="1" />
-                        <TextField fx:id="brandField" promptText="e.g. GSK" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <ComboBox fx:id="brandComboBox" prefWidth="200.0" promptText="Select Brand" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
                         <Label text="Form:" GridPane.rowIndex="2" />
-                        <TextField fx:id="formField" promptText="e.g. Tablet" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="formComboBox" prefWidth="200.0" promptText="Select Form" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                         <Label text="Category:" GridPane.rowIndex="3" />
-                        <TextField fx:id="categoryField" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <ComboBox fx:id="categoryComboBox" prefWidth="200.0" promptText="Select Category" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
                         <Label text="Symptoms:" GridPane.rowIndex="4" />
-                        <TextField fx:id="symptomsField" promptText="e.g. Headache, Fever" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <MenuButton fx:id="symptomsMenuButton" maxWidth="Infinity" text="Select Symptoms..." GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                         <Label text="Price:" GridPane.rowIndex="5" />
                         <TextField fx:id="priceField" GridPane.columnIndex="1" GridPane.rowIndex="5" />
