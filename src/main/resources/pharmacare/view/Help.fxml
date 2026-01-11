@@ -6,13 +6,16 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<BorderPane prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.HelpController">
+<BorderPane prefHeight="750.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pharmacare.view.HelpController">
 
     <stylesheets>
         <URL value="@../css/Help.css" />
@@ -28,20 +31,20 @@
 
     <center>
         <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
-            <VBox spacing="25.0">
-                <padding><Insets bottom="30" left="50" right="50" top="30" /></padding>
+            <VBox spacing="30.0">
+                <padding><Insets bottom="40" left="50" right="50" top="30" /></padding>
 
-                <Text styleClass="faq-heading" text="Frequently Asked Questions (FAQ)" />
+                <Text styleClass="faq-heading" text="Frequently Asked Questions" />
 
                 <Accordion>
                     <panes>
                         <TitledPane animated="true" text="How do I create a new order?">
                             <content>
                                 <VBox styleClass="faq-content-box">
-                                    <Label wrapText="true" text="1. Browse products on the Main Screen." />
-                                    <Label wrapText="true" text="2. Click 'Add to Cart' on the desired items." />
-                                    <Label wrapText="true" text="3. Go to your Cart (top right button)." />
-                                    <Label wrapText="true" text="4. Click 'Checkout' to complete the payment." />
+                                    <Label text="1. Browse products on the Main Screen." />
+                                    <Label text="2. Click 'Add to Cart' on the desired items." />
+                                    <Label text="3. Go to your Cart (top right button)." />
+                                    <Label text="4. Click 'Checkout' to complete the payment." />
                                 </VBox>
                             </content>
                         </TitledPane>
@@ -49,8 +52,8 @@
                         <TitledPane animated="true" text="I forgot my password. What should I do?">
                             <content>
                                 <VBox styleClass="faq-content-box">
-                                    <Label wrapText="true" text="Currently, please contact the administrator to reset your password manually." />
-                                    <Label wrapText="true" text="Or use the 'Forgot Password' simulation on the login screen." />
+                                    <Label text="Currently, please contact the administrator to reset your password manually." />
+                                    <Label text="Or use the 'Forgot Password' simulation on the login screen." />
                                 </VBox>
                             </content>
                         </TitledPane>
@@ -58,9 +61,9 @@
                         <TitledPane animated="true" text="How to view Sales Reports (Admin Only)?">
                             <content>
                                 <VBox styleClass="faq-content-box">
-                                    <Label wrapText="true" text="1. Log in with an Administrator account." />
-                                    <Label wrapText="true" text="2. Click 'My Account' in the top navigation bar." />
-                                    <Label wrapText="true" text="3. Select 'Sales Report' from the dropdown menu." />
+                                    <Label text="1. Log in with an Administrator account." />
+                                    <Label text="2. Click 'My Account' in the top navigation bar." />
+                                    <Label text="3. Select 'Sales Report' from the dropdown menu." />
                                 </VBox>
                             </content>
                         </TitledPane>
@@ -68,31 +71,80 @@
                         <TitledPane animated="true" text="System Requirements">
                             <content>
                                 <VBox styleClass="faq-content-box">
-                                    <Label wrapText="true" text="• Java 17 or higher" />
-                                    <Label wrapText="true" text="• Scala 3.3.4" />
-                                    <Label wrapText="true" text="• Internet connection for database sync (optional)" />
+                                    <Label text="• Java 17 or higher" />
+                                    <Label text="• Scala 3.3.4" />
+                                    <Label text="• Internet connection for database sync (optional)" />
                                 </VBox>
                             </content>
                         </TitledPane>
-
                     </panes>
                 </Accordion>
 
-                <VBox spacing="10" styleClass="support-box">
-                    <Label styleClass="support-title" text="Still need help?" />
-                    <Label text="Contact our support team:" textFill="#555555" />
+                <Separator />
 
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label styleClass="contact-link" text="support@pharmacare.com" />
+                <Text styleClass="faq-heading" text="Our Locations" />
+
+                <HBox styleClass="store-card" spacing="20" alignment="CENTER_LEFT">
+
+                    <HBox spacing="15" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+
+                        <ImageView fitHeight="220.0" fitWidth="220.0" pickOnBounds="true" preserveRatio="false" styleClass="store-photo">
+                            <image>
+                                <Image url="@../Images/store image.png" />
+                            </image>
+                        </ImageView>
+
+                        <VBox spacing="10.0" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label styleClass="store-title" text="Subang HQ" style="-fx-font-size: 20px;" />
+
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label styleClass="icon-label" text="📞" style="-fx-font-size: 16px;" />
+                                <Label styleClass="contact-text" text="+60 17-313 1337" style="-fx-font-size: 14px;" wrapText="true"/>
+                            </HBox>
+
+                            <HBox spacing="8" alignment="TOP_LEFT">
+                                <Label styleClass="icon-label" text="📍" style="-fx-font-size: 16px;" />
+                                <VBox spacing="3">
+                                    <Label styleClass="contact-text" text="37, Jalan SS 15/4D," style="-fx-font-size: 14px;" wrapText="true"/>
+                                    <Label styleClass="contact-text" text="47500 Subang Jaya" style="-fx-font-size: 14px;" wrapText="true"/>
+                                </VBox>
+                            </HBox>
+
+                            <Label style="-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;" text="● Open: 9 AM - 10 PM" />
+                        </VBox>
                     </HBox>
 
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Phone: +60 12-345 6789" />
+                    <Separator orientation="VERTICAL" />
+
+                    <HBox spacing="15" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+
+                        <ImageView fitHeight="220.0" fitWidth="220.0" pickOnBounds="true" preserveRatio="false" styleClass="store-photo">
+                            <image>
+                                <Image url="@../Images/store klcc.png" />
+                            </image>
+                        </ImageView>
+
+                        <VBox spacing="10.0" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label styleClass="store-title" text="KLCC Branch" style="-fx-font-size: 20px;" />
+
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label styleClass="icon-label" text="📞" style="-fx-font-size: 16px;" />
+                                <Label styleClass="contact-text" text="+60 3-2161 8888" style="-fx-font-size: 14px;" wrapText="true"/>
+                            </HBox>
+
+                            <HBox spacing="8" alignment="TOP_LEFT">
+                                <Label styleClass="icon-label" text="📍" style="-fx-font-size: 16px;" />
+                                <VBox spacing="3">
+                                    <Label styleClass="contact-text" text="Lot C-G-01, Suria KLCC," style="-fx-font-size: 14px;" wrapText="true"/>
+                                    <Label styleClass="contact-text" text="50088 Kuala Lumpur" style="-fx-font-size: 14px;" wrapText="true"/>
+                                </VBox>
+                            </HBox>
+
+                            <Label style="-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;" text="● Open: 10 AM - 10 PM" />
+                        </VBox>
                     </HBox>
 
-                    <Label styleClass="version-label" text="Version: 1.0.0 (Build 2026)" />
-                </VBox>
-
+                </HBox>
             </VBox>
         </ScrollPane>
     </center>
