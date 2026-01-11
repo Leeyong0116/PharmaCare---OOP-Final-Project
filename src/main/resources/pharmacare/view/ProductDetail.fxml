@@ -2,44 +2,60 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
+<?import java.net.URL?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="pharmacare.view.ProductDetailController"
             style="-fx-background-color: #F8F9FA;">
+
+    <stylesheets>
+        <URL value="@PharmaCareTheme.css" />
+    </stylesheets>
+
     <top>
-        <HBox alignment="CENTER_LEFT" style="-fx-padding: 15 30; -fx-background-color: white;">
-            <Button text="← Back to Products" onAction="#handleBack" style="-fx-background-color: transparent; -fx-text-fill: #555; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        <HBox alignment="CENTER_LEFT" style="-fx-padding: 20 40; -fx-background-color: white; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);">
+            <Button text="← Back to Products" onAction="#handleBack" styleClass="btn-back"/>
         </HBox>
     </top>
+
     <center>
         <HBox alignment="CENTER" spacing="50" style="-fx-padding: 40;">
-            <StackPane style="-fx-background-color: white; -fx-padding: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+            <StackPane style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
                 <ImageView fx:id="productImage" fitWidth="350" fitHeight="350" preserveRatio="true" />
             </StackPane>
-            <VBox spacing="10" alignment="CENTER_LEFT" maxWidth="550">
+
+            <VBox spacing="15" alignment="CENTER_LEFT" maxWidth="550">
                 <HBox spacing="10">
-                    <Label fx:id="brandLabel" text="BRAND" style="-fx-background-color: #E3F2FD; -fx-text-fill: #1565C0; -fx-padding: 3 8; -fx-font-weight: bold;"/>
-                    <Label fx:id="categoryLabel" text="CATEGORY" style="-fx-background-color: #F3E5F5; -fx-text-fill: #7B1FA2; -fx-padding: 3 8; -fx-font-weight: bold;"/>
+                    <Label fx:id="brandLabel" text="BRAND" style="-fx-background-color: #E3F2FD; -fx-text-fill: #1565C0; -fx-padding: 5 10; -fx-background-radius: 5; -fx-font-weight: bold;"/>
+                    <Label fx:id="categoryLabel" text="CATEGORY" style="-fx-background-color: #F3E5F5; -fx-text-fill: #7B1FA2; -fx-padding: 5 10; -fx-background-radius: 5; -fx-font-weight: bold;"/>
                 </HBox>
-                <Label fx:id="nameLabel" text="Product Name" wrapText="true" style="-fx-font-size: 30px; -fx-font-weight: 800; -fx-text-fill: #2C3E50;"/>
-                <Label fx:id="priceLabel" text="RM 0.00" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #BE5985;"/>
+
+                <Label fx:id="nameLabel" text="Product Name" wrapText="true" style="-fx-font-size: 32px; -fx-font-weight: 900; -fx-text-fill: #2C3E50;"/>
+                <Label fx:id="priceLabel" text="RM 0.00" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #BE5985;"/>
+
                 <Separator/>
-                <GridPane hgap="20" vgap="8">
-                    <columnConstraints><ColumnConstraints minWidth="90"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
-                    <Label text="Suitable For:" GridPane.rowIndex="0" style="-fx-text-fill: #888;"/>
-                    <Label fx:id="symptomsLabel" text="..." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #d35400;"/>
-                    <Label text="Form:" GridPane.rowIndex="1" style="-fx-text-fill: #888;"/>
-                    <Label fx:id="formLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" style="-fx-font-weight: bold;"/>
-                    <Label text="Stock:" GridPane.rowIndex="2" style="-fx-text-fill: #888;"/>
-                    <Label fx:id="stockLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" style="-fx-font-weight: bold;"/>
+
+                <GridPane hgap="20" vgap="12">
+                    <columnConstraints><ColumnConstraints minWidth="100"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                    <Label text="Suitable For:" GridPane.rowIndex="0" style="-fx-text-fill: #888; -fx-font-size: 14px;"/>
+                    <Label fx:id="symptomsLabel" text="..." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #d35400; -fx-font-size: 14px;"/>
+
+                    <Label text="Form:" GridPane.rowIndex="1" style="-fx-text-fill: #888; -fx-font-size: 14px;"/>
+                    <Label fx:id="formLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+
+                    <Label text="Stock:" GridPane.rowIndex="2" style="-fx-text-fill: #888; -fx-font-size: 14px;"/>
+                    <Label fx:id="stockLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
                 </GridPane>
-                <Label text="Description" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <Label fx:id="descriptionLabel" text="..." wrapText="true" maxWidth="500"/>
+
+                <Label text="Description" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 10 0 0 0;"/>
+                <Label fx:id="descriptionLabel" text="..." wrapText="true" maxWidth="500" style="-fx-text-fill: #555; -fx-line-spacing: 4;"/>
+
                 <Separator/>
-                <HBox spacing="15" alignment="CENTER_LEFT">
-                    <Label text="Qty:"/>
-                    <Spinner fx:id="qtySpinner" prefWidth="90" editable="true"/>
-                    <Button text="Add to Cart" onAction="#handleAddToCart" style="-fx-background-color: #BE5985; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+                <HBox spacing="20" alignment="CENTER_LEFT" style="-fx-padding: 10 0;">
+                    <Label text="Quantity:" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                    <Spinner fx:id="qtySpinner" prefWidth="100" editable="true" styleClass="qty-spinner"/>
+                    <Button text="Add to Cart" onAction="#handleAddToCart" styleClass="btn-add-cart" style="-fx-font-size: 14px; -fx-padding: 10 20;"/>
                 </HBox>
             </VBox>
         </HBox>
