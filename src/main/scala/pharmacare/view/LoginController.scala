@@ -18,14 +18,14 @@ import scala.util.Random
 class LoginController:
 
   // UI Components linked via FXML
-  @FXML var signInButton: Button = _
-  @FXML var signUpButton: Button = _
-  @FXML var usernameField: TextField = _
-  @FXML var passwordField: PasswordField = _
-  @FXML var errorLabel: Label = _
-  @FXML var titleText: Text = _
-  @FXML var submitButton: Button = _
-  @FXML var rememberMeCheckBox: CheckBox = _
+  @FXML private var signInButton: Button = _
+  @FXML private var signUpButton: Button = _
+  @FXML private var usernameField: TextField = _
+  @FXML private var passwordField: PasswordField = _
+  @FXML private var errorLabel: Label = _
+  @FXML private var titleText: Text = _
+  @FXML private var submitButton: Button = _
+  @FXML private var rememberMeCheckBox: CheckBox = _
 
   // State variable to toggle between Login and Registration modes
   var isLoginMode: Boolean = true

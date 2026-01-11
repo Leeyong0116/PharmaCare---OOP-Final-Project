@@ -18,13 +18,13 @@ import pharmacare.view.components.ProductCard
 class MainScreenController:
 
   // UI Components linked via FXML
-  @FXML var medicineGrid: FlowPane = _
-  @FXML var searchField: TextField = _
-  @FXML var addMedButton: Button = _
-  @FXML var prevButton: Button = _
-  @FXML var nextButton: Button = _
-  @FXML var pageLabel: Label = _
-  @FXML var userMenuButton: MenuButton = _
+  @FXML private var medicineGrid: FlowPane = _
+  @FXML private var searchField: TextField = _
+  @FXML private var addMedButton: Button = _
+  @FXML private var prevButton: Button = _
+  @FXML private var nextButton: Button = _
+  @FXML private var pageLabel: Label = _
+  @FXML private var userMenuButton: MenuButton = _
 
   // Pagination State
   var currentPage: Int = 0
