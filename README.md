@@ -97,11 +97,17 @@ pharmacare/
 │   └── MyApp.scala     # Main Entry Point
 │
 └── build.sbt           # Project Dependencies
+```
 
 ---
 
 ## 📝 License
 This project is developed for the PRG2104 Object-Oriented Programming coursework at Sunway University.
 
-Developed by: Lee Cheng Yong Student ID: 2203955
+Developed by: Lee Cheng Yong Student ID: 25036955
+
+---
+
+
+
 
