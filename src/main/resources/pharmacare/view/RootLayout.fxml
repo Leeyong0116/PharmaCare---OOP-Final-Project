@@ -40,6 +40,12 @@
                             </accelerator>
                         </MenuItem>
 
+                        <MenuItem mnemonicParsing="true" onAction="#handleShowProfile" text="My _Profile">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="P" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator>
+                        </MenuItem>
+
                         <SeparatorMenuItem fx:id="adminSeparator" mnemonicParsing="false" />
 
                         <MenuItem fx:id="salesReportItem" mnemonicParsing="true" onAction="#handleShowSalesReport" text="Sales _Report">

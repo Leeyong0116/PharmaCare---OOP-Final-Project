@@ -52,6 +52,9 @@ class RootLayoutController:
       )
 
   // === Navigation Bar Event Handlers ===
+  @FXML
+  def handleShowProfile(event: ActionEvent): Unit =
+    MyApp.showProfileScreen()
 
   @FXML
   def handleShowHome(event: ActionEvent): Unit =
